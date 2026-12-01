@@ -22,7 +22,7 @@ Perform a strictly **read-only** principal-engineer and security audit of propos
 
 ### A. Domain Invariants & .NET 10 Correctness
 - **LTS-Only .NET Policy:** Immediately **FAIL** if the diff introduces STS (odd-numbered, e.g., `.NET 11` / `net11.0`) SDKs (`global.json`), Docker base images, or `<TargetFramework>` / `<TargetFrameworks>` values. Shed exclusively targets `.NET` LTS (even-numbered) releases (currently `.NET 10` / `net10.0`). Ignore NuGet package dependency versions (direct or transitive) as long as the target framework remains LTS.
-- **Clean Architecture Boundaries:** Verify `src/Domain` has zero dependencies on EF Core, RabbitMQ/MassTransit/Wolverine, or ASP.NET Core, and `src/Api` endpoints dispatch through `src/Application` rather than querying `DbContext` directly.
+- **Clean Architecture Boundaries:** Verify `src/domain` has zero dependencies on EF Core, RabbitMQ/MassTransit/Wolverine, or ASP.NET Core, and `src/api` endpoints dispatch through `src/application` rather than querying `DbContext` directly.
 - **State & Idempotency:** Verify write/settlement/ingestion operations enforce idempotency keys, optimistic concurrency (`xmin`/row version), and valid state-machine transitions.
 - **Async & Cancellation Safety:** Flag any blocking calls (`.Result`, `.Wait()`, `.GetAwaiter().GetResult()`), missing `CancellationToken` propagation, or swallowed exceptions in empty `catch` blocks.
 - **Financial & Telemetry Math:** Check decimal/unit precision (e.g., kWh, gCO2eq, currency rounding), division-by-zero guards, and time-window boundary conditions (`<` vs `<=`).
@@ -35,7 +35,7 @@ Perform a strictly **read-only** principal-engineer and security audit of propos
 ### C. Test Quality & Anti-Gaming Audit
 - **Meaningful Assertions:** Flag tautological assertions (`Assert.True(true)`, `Assert.Equal(x, x)`), disabled/skipped tests (`Skip = ...`), or assertions that only check HTTP `200` without verifying persisted database state or published broker messages.
 - **Edge & Failure Coverage:** Verify new or modified domain logic includes boundary tests, negative/error-path tests, and integration tests covering the `API -> RabbitMQ -> Worker -> PostgreSQL` flow where applicable.
-- **Diff Minimalism & File Naming:** Flag unrelated refactoring, dead code, changes outside the stated issue scope, or newly introduced filenames using underscores (`_`) instead of hyphens (`-`) without a documented testing/tooling reason.
+- **Diff Minimalism & File Naming:** Flag unrelated refactoring, dead code, changes outside the stated issue scope, or newly introduced file or folder names using uppercase letters or underscores (`_`) instead of lowercase `kebab-case` outside the documented exceptions in `AGENTS.md` (standard repo/tooling filenames such as `README.md`, `SKILL.md`, `Directory.Build.props`, and C# `*.csproj` / `*.cs` / namespace subfolders).
 
 ## 3. Output Format
 

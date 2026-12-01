@@ -10,7 +10,7 @@ We will get onto this once the base software factory is set up...
 
 Repository rules and control-plane protections ensure automated Builder agents cannot weaken security, tests, or infrastructure:
 
-- **Agent Contract:** [`AGENTS.md`](AGENTS.md) defines Clean Architecture boundaries (`src/Domain`, `src/Application`, `src/Infrastructure`, `src/Api`, `src/Worker`, `src/AppHost`, `tests/*`), secret hygiene, and pre-PR verification requirements.
+- **Agent Contract:** [`AGENTS.md`](AGENTS.md) defines Clean Architecture boundaries (`src/domain`, `src/application`, `src/infrastructure`, `src/api`, `src/worker`, `src/app-host`, `src/service-defaults`, `src/web`, `tests/*`), secret hygiene, and pre-PR verification requirements.
 - **Static Policy Enforcement:** [`.semgrep.yml`](.semgrep.yml) blocks missing controller auth, raw SQL interpolation, `DbContext` in Minimal API endpoints, sync-over-async, empty `catch` blocks, hardcoded credentials, skipped tests, and tautological assertions.
 - **Secret Scanning & Policy:** [`SECURITY.md`](SECURITY.md) documents our zero-secrets-on-disk policy; Gitleaks runs locally and in CI.
 - **CI Workflows:**

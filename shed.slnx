@@ -1,11 +1,11 @@
 <Solution>
   <Folder Name="/src/">
-    <Project Path="src/AppHost/Shed.AppHost.csproj" />
-    <Project Path="src/ServiceDefaults/Shed.ServiceDefaults.csproj" />
-    <Project Path="src/Web/Shed.Web.csproj" />
+    <Project Path="src/app-host/Shed.AppHost.csproj" />
+    <Project Path="src/service-defaults/Shed.ServiceDefaults.csproj" />
+    <Project Path="src/web/Shed.Web.csproj" />
   </Folder>
   <Folder Name="/tests/">
-    <Project Path="tests/Architecture.Tests/Shed.Architecture.Tests.csproj" />
-    <Project Path="tests/Web.Tests/Shed.Web.Tests.csproj" />
+    <Project Path="tests/architecture-tests/Shed.Architecture.Tests.csproj" />
+    <Project Path="tests/web-tests/Shed.Web.Tests.csproj" />
   </Folder>
 </Solution>

@@ -31,7 +31,7 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
         run: |
           # Define protected control-plane paths
-          PROTECTED_REGEX='^(\.github/|\.devcontainer/|\.agents/|infra/factory-observability/|\.semgrep\.yml$|stryker-config\.json$|AGENTS\.md$|docs/FACTORY_ARCHITECTURE\.md$)'
+          PROTECTED_REGEX='^(\.github/|\.devcontainer/|\.agents/|infra/factory-observability/|\.semgrep\.yml$|stryker-config\.json$|AGENTS\.md$|docs/factory-architecture\.md$)'
 
           # Find any modified, added, or deleted files matching protected paths
           CHANGED_PROTECTED=$(git diff --name-only "$BASE_SHA" "$HEAD_SHA" | grep -E "$PROTECTED_REGEX" || true)

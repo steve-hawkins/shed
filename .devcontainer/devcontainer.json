@@ -46,7 +46,7 @@
         "ms-azuretools.vscode-docker"
       ],
       "settings": {
-        "dotnet.defaultSolution": "Shed.sln",
+        "dotnet.defaultSolution": "shed.slnx",
         "editor.formatOnSave": true,
         "csharp.inlayHints.enableInlayHintsForParameters": true,
         "files.exclude": {

@@ -70,16 +70,16 @@
         <div class="section">
           <h2>Run locally</h2>
           <pre class="code-block"># 1. Run with local .NET Aspire Dashboard
-dotnet run --project src/AppHost
+dotnet run --project src/app-host
 
 # 2. Run standalone against an OpenTelemetry Collector (gRPC :4317 or HTTP :4318)
 OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318 \
 OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf \
-dotnet run --project src/Web
+dotnet run --project src/web
 
 # 3. Run under Aspire Dashboard AND simultaneously forward to an OTel Collector
 OTEL_COLLECTOR_ENDPOINT=http://127.0.0.1:4318 \
-dotnet run --project src/AppHost</pre>
+dotnet run --project src/app-host</pre>
         </div>
 
         <div class="actions">

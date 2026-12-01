@@ -1,0 +1,131 @@
+{
+  "display_name": "Security",
+  "path_rules": [
+    {
+      "id": "sec-path-control-plane",
+      "globs": [
+        ".github/**",
+        ".agents/**",
+        ".devcontainer/**",
+        "infra/factory-observability/**",
+        ".semgrep.yml",
+        "stryker-config.json",
+        "AGENTS.md",
+        "docs/factory-architecture.md"
+      ],
+      "weight": 22,
+      "max_points": 32,
+      "scope": "Governance & Supply Chain",
+      "reason": "Modifies protected control-plane policies, workflows, agent contracts, observability stack, or devcontainer boundary."
+    },
+    {
+      "id": "sec-path-supply-chain",
+      "globs": [
+        "Directory.Packages.props",
+        "Directory.Build.props",
+        "global.json",
+        ".config/dotnet-tools.json",
+        "**/Dockerfile*"
+      ],
+      "weight": 18,
+      "max_points": 26,
+      "scope": "Governance & Supply Chain",
+      "reason": "Changes central package versions, SDK pinning, MSBuild properties, or container base images."
+    },
+    {
+      "id": "sec-path-edge-surface",
+      "globs": ["src/api/**", "src/web/Program.cs", "src/web/**/*.cs"],
+      "weight": 14,
+      "max_points": 20,
+      "scope": "Architecture & Runtime",
+      "reason": "Modifies external HTTP/API surface, routing, middleware, or security headers."
+    }
+  ],
+  "diff_rules": [
+    {
+      "id": "sec-diff-allow-anonymous",
+      "pattern": "\\[\\s*AllowAnonymous\\s*\\]|\\.AllowAnonymous\\s*\\(",
+      "direction": "added",
+      "path_globs": ["src/**/*.cs"],
+      "weight": 26,
+      "max_points": 36,
+      "scope": "Policy Guardrail",
+      "reason": "Exposes an endpoint anonymously; requires explicit human security review."
+    },
+    {
+      "id": "sec-diff-authorize-removed",
+      "pattern": "\\[\\s*Authorize\\b|\\.RequireAuthorization\\s*\\(",
+      "direction": "removed",
+      "path_globs": ["src/**/*.cs"],
+      "weight": 30,
+      "max_points": 40,
+      "scope": "Architecture & Runtime",
+      "reason": "Removes an authorization attribute or policy requirement from runtime code."
+    },
+    {
+      "id": "sec-diff-raw-sql",
+      "pattern": "\\b(FromSqlRaw|ExecuteSqlRaw|ExecuteSqlRawAsync)\\b",
+      "direction": "added",
+      "path_globs": ["src/**/*.cs"],
+      "weight": 24,
+      "max_points": 32,
+      "scope": "Policy Guardrail",
+      "reason": "Uses raw SQL API; verify parameterization to prevent SQL injection."
+    },
+    {
+      "id": "sec-diff-tls-bypass",
+      "pattern": "\\b(ServerCertificateCustomValidationCallback|DangerousAcceptAnyServerCertificateValidator)\\b",
+      "direction": "added",
+      "path_globs": ["src/**/*.cs"],
+      "weight": 35,
+      "max_points": 45,
+      "scope": "Policy Guardrail",
+      "reason": "Bypasses TLS certificate validation."
+    },
+    {
+      "id": "sec-diff-security-headers-cors",
+      "pattern": "(Content-Security-Policy|Strict-Transport-Security|X-Frame-Options|X-Content-Type-Options|UseHsts|UseCors|AllowAnyOrigin|AddCors|UseAuthentication|UseAuthorization)",
+      "direction": "either",
+      "path_globs": ["src/**/*.cs"],
+      "weight": 16,
+      "max_points": 24,
+      "scope": "Architecture & Runtime",
+      "reason": "Modifies HTTP security headers, HSTS, CORS, or authentication/authorization middleware."
+    },
+    {
+      "id": "sec-diff-gha-write-permissions",
+      "pattern": "(permissions:\\s*write-all|(contents|packages|id-token|actions|security-events|pull-requests):\\s*write)",
+      "direction": "added",
+      "path_globs": [".github/workflows/*.yml", ".github/workflows/*.yaml"],
+      "weight": 18,
+      "max_points": 26,
+      "scope": "Governance & Supply Chain",
+      "reason": "Grants write permissions inside a GitHub Actions workflow."
+    },
+    {
+      "id": "sec-diff-secret-env-or-connstring",
+      "pattern": "(Password=|Pwd=|Authorization|Bearer\\s|API_KEY|MASTER_KEY|SALT_KEY|OTLP_AUTH_HEADER)",
+      "direction": "added",
+      "path_globs": ["src/**", ".github/workflows/**", "infra/**"],
+      "weight": 14,
+      "max_points": 22,
+      "scope": "Governance & Supply Chain",
+      "reason": "Touches credential handling, auth headers, or secret environment configuration."
+    },
+    {
+      "id": "sec-diff-sts-dotnet-target",
+      "pattern": "(net(9|11|13)\\.0|dotnet/(sdk|aspnet|runtime):(9|11|13)\\.|\"version\"\\s*:\\s*\"(9|11|13)\\.)",
+      "direction": "added",
+      "path_globs": ["**/*.csproj", "**/Directory.Build.props", "**/Dockerfile*", "global.json"],
+      "weight": 25,
+      "max_points": 30,
+      "scope": "Governance & Supply Chain",
+      "reason": "Targets an odd-numbered STS .NET version, violating Shed's LTS-only policy."
+    }
+  ],
+  "review_prompts": [
+    "Verify authentication/authorization boundaries, least-privilege workflow permissions, and zero secret leakage in logs/telemetry.",
+    "Confirm any control-plane or supply-chain edits are owner-authorized and do not weaken Semgrep, Path Guard, or egress controls.",
+    "Check input validation, security headers/CORS/HSTS, and parameterized database queries."
+  ]
+}

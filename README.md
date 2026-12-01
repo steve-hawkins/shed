@@ -15,10 +15,12 @@ Repository rules and control-plane protections ensure automated Builder agents c
 - **Secret Scanning & Policy:** [`SECURITY.md`](SECURITY.md) documents our zero-secrets-on-disk policy; Gitleaks runs locally and in CI.
 - **CI Workflows:**
   - [`.github/workflows/path-guard.yml`](.github/workflows/path-guard.yml) blocks unauthorized edits to protected control-plane files.
-  - [`.github/workflows/security-checks.yml`](.github/workflows/security-checks.yml) runs `gitleaks`, `semgrep`, and `config-validation` on PRs, merge groups, and pushes to `main`.
+  - [`.github/workflows/security-checks.yml`](.github/workflows/security-checks.yml) runs `gitleaks`, `semgrep`, and `config-validation` (including change-risk policy and engine tests) on PRs, merge groups, and pushes to `main`.
+  - [`.github/workflows/change-risk.yml`](.github/workflows/change-risk.yml) runs deterministic Change Risk & 6-pillar Well-Architected scoring on PRs and merge groups, publishing an advisory sticky PR comment, Job Summary, and metadata-only JSON/Markdown artifacts.
   - [`.github/dependabot.yml`](.github/dependabot.yml) schedules weekly dependency updates for GitHub Actions and container configs.
+- **Change Risk Scoring & Well-Architected Engine:** [`.github/change-risk/score-change-risk.py`](.github/change-risk/score-change-risk.py) and [`.github/change-risk/risk-policy.json`](.github/change-risk/risk-policy.json) compute deterministic size, production `.csproj` blast radius, test verification scope, and 6-pillar Well-Architected Framework risk scores; usable locally via `/change-risk` ([`.agents/skills/change-risk/SKILL.md`](.agents/skills/change-risk/SKILL.md)) and handed off as read-only input to `critic`.
 - **Branch Protection & Code Ownership:** [`.github/CODEOWNERS`](.github/CODEOWNERS) and [`.github/rulesets/main-protection.json`](.github/rulesets/main-protection.json) protect `main` with PR review, code-owner approval, and required status checks.
-- **Independent Critic Agent & Skill:** [`.agents/agents/critic.md`](.agents/agents/critic.md) and [`.agents/skills/critic-review/SKILL.md`](.agents/skills/critic-review/SKILL.md) define the read-only pre-PR reviewer.
+- **Independent Critic Agent & Skill:** [`.agents/agents/critic.md`](.agents/agents/critic.md) and [`.agents/skills/critic-review/SKILL.md`](.agents/skills/critic-review/SKILL.md) define the read-only pre-PR reviewer (with qualitative Well-Architected review handoff).
 
 ---
 

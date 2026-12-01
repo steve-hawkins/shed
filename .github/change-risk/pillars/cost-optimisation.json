@@ -1,0 +1,78 @@
+{
+  "display_name": "Cost Optimisation",
+  "path_rules": [
+    {
+      "id": "cost-path-finops-pricing",
+      "globs": [
+        ".agents/hooks/model-pricing.json",
+        "infra/factory-observability/**"
+      ],
+      "weight": 18,
+      "max_points": 26,
+      "scope": "Operational Footprint",
+      "reason": "Modifies FinOps model pricing, LiteLLM routing, or telemetry export configuration."
+    },
+    {
+      "id": "cost-path-ci-compute",
+      "globs": [".github/workflows/**", "stryker-config.json"],
+      "weight": 12,
+      "max_points": 18,
+      "scope": "Operational Footprint",
+      "reason": "Modifies CI runner triggers, timeouts, matrices, or mutation testing compute scope."
+    },
+    {
+      "id": "cost-path-domain-worker",
+      "globs": ["src/domain/**", "src/worker/**"],
+      "weight": 10,
+      "max_points": 16,
+      "scope": "Domain Logic",
+      "reason": "Modifies core Shed cost-auditing domain or scheduled auditing workers."
+    }
+  ],
+  "diff_rules": [
+    {
+      "id": "cost-diff-domain-financial-math",
+      "pattern": "\\b(Cost|Spend|Currency|GBP|USD|Pricing|Billing|Savings|MidpointRounding|Math\\.Round|decimal)\\b",
+      "direction": "either",
+      "path_globs": ["src/domain/**/*.cs", "src/application/**/*.cs"],
+      "weight": 16,
+      "max_points": 26,
+      "scope": "Domain Logic",
+      "reason": "Modifies Shed financial/cost calculation logic or decimal rounding rules."
+    },
+    {
+      "id": "cost-diff-polling-schedules",
+      "pattern": "\\b(CronExpression|PeriodicTimer|Task\\.Delay|Timer|PollingInterval|Schedule)\\b",
+      "direction": "either",
+      "path_globs": ["src/**/*.cs"],
+      "weight": 16,
+      "max_points": 24,
+      "scope": "Operational Footprint",
+      "reason": "Modifies polling intervals or scheduled job cadence, affecting runtime/API bill."
+    },
+    {
+      "id": "cost-diff-ci-matrix-timeout",
+      "pattern": "\\b(timeout-minutes|matrix:|runs-on:|retention-days)\\b",
+      "direction": "either",
+      "path_globs": [".github/workflows/*.yml", ".github/workflows/*.yaml"],
+      "weight": 12,
+      "max_points": 18,
+      "scope": "Operational Footprint",
+      "reason": "Changes GitHub Actions runner sizing, matrix fan-out, timeouts, or artifact retention."
+    },
+    {
+      "id": "cost-diff-litellm-models",
+      "pattern": "(input_per_1m|output_per_1m|cache_read_per_1m|litellm|model_list|factory-builder|factory-critic)",
+      "direction": "either",
+      "path_globs": [".agents/hooks/**", "infra/factory-observability/**"],
+      "weight": 16,
+      "max_points": 24,
+      "scope": "Operational Footprint",
+      "reason": "Changes AI model routing or token-pricing rates used for FinOps attribution."
+    }
+  ],
+  "review_prompts": [
+    "For Domain Logic signals: verify decimal precision, currency rounding, division-by-zero guards, and time-window boundaries (< vs <=).",
+    "For Operational Footprint signals: check polling cadence, CI runner minutes/matrices, and AI token/telemetry volume."
+  ]
+}

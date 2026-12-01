@@ -1,0 +1,77 @@
+{
+  "display_name": "Performance Efficiency",
+  "path_rules": [
+    {
+      "id": "perf-path-infrastructure-worker",
+      "globs": ["src/infrastructure/**", "src/worker/**"],
+      "weight": 14,
+      "max_points": 20,
+      "scope": "Architecture & Runtime",
+      "reason": "Modifies data-access or background processing hot paths."
+    },
+    {
+      "id": "perf-path-api-web",
+      "globs": ["src/api/**", "src/web/**"],
+      "weight": 10,
+      "max_points": 15,
+      "scope": "Architecture & Runtime",
+      "reason": "Modifies request pipeline, endpoints, or serialization paths."
+    }
+  ],
+  "diff_rules": [
+    {
+      "id": "perf-diff-ef-query-patterns",
+      "pattern": "\\b(Include|ThenInclude|ToListAsync|ToArrayAsync|FromSql|AsSplitQuery|ExecuteUpdate|ExecuteDelete)\\b",
+      "direction": "added",
+      "path_globs": ["src/**/*.cs"],
+      "weight": 14,
+      "max_points": 24,
+      "scope": "Architecture & Runtime",
+      "reason": "Introduces EF Core query/materialization patterns that can cause N+1 queries or large allocations."
+    },
+    {
+      "id": "perf-diff-asnotracking-removed",
+      "pattern": "\\bAsNoTracking\\b",
+      "direction": "removed",
+      "path_globs": ["src/**/*.cs"],
+      "weight": 16,
+      "max_points": 22,
+      "scope": "Architecture & Runtime",
+      "reason": "Removes AsNoTracking() on a read query, increasing EF Core change-tracker memory overhead."
+    },
+    {
+      "id": "perf-diff-middleware-pipeline",
+      "pattern": "\\bapp\\.Use[A-Z][A-Za-z0-9_]*\\s*\\(",
+      "direction": "either",
+      "path_globs": ["src/**/*.cs"],
+      "weight": 12,
+      "max_points": 18,
+      "scope": "Architecture & Runtime",
+      "reason": "Changes ASP.NET Core per-request middleware pipeline."
+    },
+    {
+      "id": "perf-diff-caching-serialization",
+      "pattern": "\\b(IMemoryCache|IDistributedCache|HybridCache|JsonSerializer|HttpClient|IHttpClientFactory)\\b",
+      "direction": "either",
+      "path_globs": ["src/**/*.cs"],
+      "weight": 12,
+      "max_points": 20,
+      "scope": "Architecture & Runtime",
+      "reason": "Touches caching, JSON serialization, or HTTP client lifecycle."
+    },
+    {
+      "id": "perf-diff-parallel-batching",
+      "pattern": "\\b(Parallel\\.For|Task\\.WhenAll|Channel\\.Create|MaxDegreeOfParallelism|BatchSize)\\b",
+      "direction": "either",
+      "path_globs": ["src/**/*.cs"],
+      "weight": 14,
+      "max_points": 22,
+      "scope": "Architecture & Runtime",
+      "reason": "Modifies concurrency fan-out, batching, or bounded channel throughput."
+    }
+  ],
+  "review_prompts": [
+    "Inspect EF Core queries for N+1 fetches, missing pagination, unbounded ToListAsync(), and AsNoTracking() on read paths.",
+    "Check middleware ordering, serialization allocations, and bounded concurrency/backpressure in workers."
+  ]
+}

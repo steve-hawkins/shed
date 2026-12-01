@@ -15,8 +15,9 @@ Perform a strictly **read-only** principal-engineer and security audit of propos
 ## 1. Inspection Procedure
 
 1. Run `git status` and `git diff` (or `git diff main...HEAD` if commits exist on the feature branch) to inspect the complete set of changes.
-2. Read `AGENTS.md` and `.semgrep.yml` to verify the diff obeys all repository-wide rules and architectural constraints.
-3. Inspect the surrounding files in `src/` and `tests/` for every modified component so you understand callers, domain invariants, and edge cases.
+2. Run `python3 .github/change-risk/score-change-risk.py --format markdown` to obtain the deterministic Change Risk Score, production Blast Radius, test Verification Scope, and elevated Well-Architected Framework pillar prompts.
+3. Read `AGENTS.md` and `.semgrep.yml` to verify the diff obeys all repository-wide rules and architectural constraints.
+4. Inspect the surrounding files in `src/` and `tests/` for every modified component so you understand callers, domain invariants, and edge cases.
 
 ## 2. Audit Checklist
 
@@ -37,6 +38,11 @@ Perform a strictly **read-only** principal-engineer and security audit of propos
 - **Edge & Failure Coverage:** Verify new or modified domain logic includes boundary tests, negative/error-path tests, and integration tests covering the `API -> RabbitMQ -> Worker -> PostgreSQL` flow where applicable.
 - **Diff Minimalism & File Naming:** Flag unrelated refactoring, dead code, changes outside the stated issue scope, or newly introduced file or folder names using uppercase letters or underscores (`_`) instead of lowercase `kebab-case` outside the documented exceptions in `AGENTS.md` (standard repo/tooling filenames such as `README.md`, `SKILL.md`, `Directory.Build.props`, and C# `*.csproj` / `*.cs` / namespace subfolders).
 
+### D. Well-Architected Framework & Change Risk Assessment
+- **Read-Only Deterministic Input:** Treat the numeric Change Risk Score and tier from `score-change-risk.py` as read-only triage context. Keep your `PASS | FAIL` verdict strictly tied to concrete defects — never auto-FAIL solely because of a high numeric risk score.
+- **Qualitative Pillar Review:** For every elevated Well-Architected pillar (`>= 25` across Reliability, Security, Performance Efficiency, Operational Excellence, Cost Optimisation, and Sustainability), verify the triggered evidence against the actual diff — including `Domain Logic` vs `Operational Footprint` distinctions on Cost Optimisation and Sustainability.
+- **Qualitative Risk Delta:** Explicitly note when deterministic heuristics either **under-state** risk (e.g., a subtle domain invariant, race condition, or breaking contract change with a low numeric score) or **over-state** risk (e.g., benign false positives or well-mitigated refactors).
+
 ## 3. Output Format
 
 Return your audit using this exact structure:
@@ -48,6 +54,12 @@ Return your audit using this exact structure:
 - **Scope Assessed:** <branch / files changed>
 - **Blocking Issues:** <count>
 - **Non-Blocking Suggestions:** <count>
+
+### Change Risk & Well-Architected Summary
+- **Deterministic Risk:** <score>/100 (<tier>)
+- **Blast Radius & Verification Scope:** <scope label> (<blast score>/100); impacted `src/`: <projects>; `tests/` scope: <test projects>
+- **Elevated WAF Pillars (`>= 25`):** <pillar notes or "None">
+- **Critic Qualitative Delta:** <agrees with deterministic tier, or explains why real risk is higher/lower>
 
 ### Blocking Findings (Must Fix Before Merge)
 1. **[Category — File:Line]** Description of the invariant, security, or test defect, why it fails, and what the Builder agent must change. *(Omit section or write "None" if PASS.)*

@@ -1,0 +1,75 @@
+{
+  "display_name": "Sustainability",
+  "path_rules": [
+    {
+      "id": "sust-path-domain-worker",
+      "globs": ["src/domain/**", "src/worker/**"],
+      "weight": 12,
+      "max_points": 18,
+      "scope": "Domain Logic",
+      "reason": "Modifies Shed carbon/energy domain models or idle-compute recommendation workers."
+    },
+    {
+      "id": "sust-path-containers-compute",
+      "globs": [".devcontainer/**", "**/Dockerfile*", "stryker-config.json"],
+      "weight": 14,
+      "max_points": 22,
+      "scope": "Operational Footprint",
+      "reason": "Modifies container base images, devcontainer build footprint, or heavy CI compute config."
+    },
+    {
+      "id": "sust-path-observability-retention",
+      "globs": ["infra/factory-observability/**"],
+      "weight": 10,
+      "max_points": 16,
+      "scope": "Operational Footprint",
+      "reason": "Modifies telemetry pipelines, export intervals, or data volume."
+    }
+  ],
+  "diff_rules": [
+    {
+      "id": "sust-diff-carbon-energy-math",
+      "pattern": "\\b(kWh|gCO2eq|CO2|Carbon|Intensity|Watt|Energy|Emissions|IdleCompute|PowerUsage|PUE)\\b",
+      "direction": "either",
+      "path_globs": ["src/domain/**/*.cs", "src/application/**/*.cs", "src/worker/**/*.cs"],
+      "weight": 18,
+      "max_points": 28,
+      "scope": "Domain Logic",
+      "reason": "Modifies Shed carbon intensity, energy (kWh), or emissions (gCO2eq) calculation logic."
+    },
+    {
+      "id": "sust-diff-continuous-polling",
+      "pattern": "(while\\s*\\(\\s*!\\s*stoppingToken\\.IsCancellationRequested|PeriodicTimer|Task\\.Delay|cron:)",
+      "direction": "added",
+      "path_globs": ["src/**/*.cs", ".github/workflows/*.yml", ".github/workflows/*.yaml"],
+      "weight": 14,
+      "max_points": 22,
+      "scope": "Operational Footprint",
+      "reason": "Adds continuous background loop or scheduled workflow that consumes ongoing compute."
+    },
+    {
+      "id": "sust-diff-container-installs",
+      "pattern": "\\b(apt-get\\s+install|pip\\s+install|npm\\s+install|FROM\\s+)",
+      "direction": "added",
+      "path_globs": ["**/Dockerfile*", ".devcontainer/**"],
+      "weight": 12,
+      "max_points": 18,
+      "scope": "Operational Footprint",
+      "reason": "Modifies container base layers or package installs, impacting image size and build energy."
+    },
+    {
+      "id": "sust-diff-high-cardinality-telemetry",
+      "pattern": "(batch_timeout|export_interval|retention|conversation_id|AddMeter|AddSource)",
+      "direction": "either",
+      "path_globs": ["infra/factory-observability/**", "src/service-defaults/**/*.cs"],
+      "weight": 10,
+      "max_points": 16,
+      "scope": "Operational Footprint",
+      "reason": "Changes telemetry cardinality, export frequency, or storage footprint."
+    }
+  ],
+  "review_prompts": [
+    "For Domain Logic signals: verify kWh/gCO2eq unit conversions, emission factor precision, and idle-compute thresholds.",
+    "For Operational Footprint signals: avoid tight polling loops, unnecessary container bloat, or unbounded telemetry retention."
+  ]
+}

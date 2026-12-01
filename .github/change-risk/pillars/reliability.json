@@ -1,0 +1,122 @@
+{
+  "display_name": "Reliability",
+  "path_rules": [
+    {
+      "id": "rel-path-service-defaults",
+      "globs": ["src/service-defaults/**"],
+      "weight": 18,
+      "max_points": 22,
+      "scope": "Architecture & Runtime",
+      "reason": "Modifies shared service defaults (resilience, health checks, service discovery, telemetry)."
+    },
+    {
+      "id": "rel-path-infrastructure",
+      "globs": ["src/infrastructure/**"],
+      "weight": 16,
+      "max_points": 24,
+      "scope": "Architecture & Runtime",
+      "reason": "Modifies persistence, message broker adapters, or external provider integrations."
+    },
+    {
+      "id": "rel-path-worker",
+      "globs": ["src/worker/**"],
+      "weight": 16,
+      "max_points": 22,
+      "scope": "Architecture & Runtime",
+      "reason": "Modifies background workers or message consumers where retry/idempotency bugs impact state."
+    },
+    {
+      "id": "rel-path-domain",
+      "globs": ["src/domain/**"],
+      "weight": 14,
+      "max_points": 20,
+      "scope": "Architecture & Runtime",
+      "reason": "Modifies core domain entities, invariants, or state transitions."
+    },
+    {
+      "id": "rel-path-apphost",
+      "globs": ["src/app-host/**"],
+      "weight": 12,
+      "max_points": 16,
+      "scope": "Architecture & Runtime",
+      "reason": "Modifies Aspire service orchestration and resource dependency wiring."
+    }
+  ],
+  "diff_rules": [
+    {
+      "id": "rel-diff-destructive-migration",
+      "pattern": "\\b(DropTable|DropColumn|DropIndex|AlterColumn|Sql\\s*\\()\\b",
+      "direction": "added",
+      "path_globs": ["src/**/*.cs"],
+      "weight": 22,
+      "max_points": 32,
+      "scope": "Architecture & Runtime",
+      "reason": "Adds potentially breaking or destructive schema migration operations."
+    },
+    {
+      "id": "rel-diff-concurrency-primitives",
+      "pattern": "\\b(xmin|RowVersion|IsConcurrencyToken|SemaphoreSlim|lock\\s*\\(|ConcurrentDictionary|Interlocked|DbUpdateConcurrencyException)\\b",
+      "direction": "either",
+      "path_globs": ["src/**/*.cs"],
+      "weight": 14,
+      "max_points": 22,
+      "scope": "Architecture & Runtime",
+      "reason": "Touches concurrency control, locking, or optimistic concurrency tokens."
+    },
+    {
+      "id": "rel-diff-resilience-policies",
+      "pattern": "\\b(AddStandardResilienceHandler|AddResilienceHandler|Polly|Timeout|CircuitBreaker|Retry|MaxRetryAttempts|Backoff)\\b",
+      "direction": "either",
+      "path_globs": ["src/**/*.cs"],
+      "weight": 14,
+      "max_points": 20,
+      "scope": "Architecture & Runtime",
+      "reason": "Changes HTTP/broker resilience, retry, timeout, or circuit-breaker behavior."
+    },
+    {
+      "id": "rel-diff-sync-over-async",
+      "pattern": "(\\.(Result|Wait)\\s*\\(?|\\.GetAwaiter\\s*\\(\\)\\s*\\.GetResult\\s*\\(\\))",
+      "direction": "added",
+      "path_globs": ["src/**/*.cs"],
+      "weight": 18,
+      "max_points": 25,
+      "scope": "Policy Guardrail",
+      "reason": "Introduces sync-over-async pattern that risks thread-pool starvation or deadlocks."
+    },
+    {
+      "id": "rel-diff-cancellation-removed",
+      "pattern": "\\bCancellationToken\\b",
+      "direction": "removed",
+      "path_globs": ["src/**/*.cs"],
+      "weight": 12,
+      "max_points": 18,
+      "scope": "Architecture & Runtime",
+      "reason": "Removes CancellationToken usage, potentially breaking graceful shutdown or timeout propagation."
+    },
+    {
+      "id": "rel-diff-broad-or-empty-catch",
+      "pattern": "catch\\s*(\\(\\s*Exception\\b[^)]*\\))?\\s*\\{\\s*\\}?",
+      "direction": "added",
+      "path_globs": ["src/**/*.cs"],
+      "weight": 12,
+      "max_points": 18,
+      "scope": "Policy Guardrail",
+      "reason": "Adds broad or potentially empty catch block that may mask failures."
+    },
+    {
+      "id": "rel-diff-health-endpoints",
+      "pattern": "\\b(AddHealthChecks|MapHealthChecks|MapDefaultEndpoints|AddCheck)\\b",
+      "direction": "either",
+      "path_globs": ["src/**/*.cs"],
+      "weight": 12,
+      "max_points": 16,
+      "scope": "Architecture & Runtime",
+      "reason": "Modifies readiness/liveness health check configuration."
+    }
+  ],
+  "review_prompts": [
+    "Verify idempotency, optimistic concurrency (xmin/RowVersion), and failure/retry behavior on state mutations.",
+    "Confirm CancellationToken propagation end-to-end and ensure no blocking sync-over-async or swallowed exceptions.",
+    "Check schema migrations, health checks, and timeout/circuit-breaker defaults for backward compatibility."
+  ]
+}

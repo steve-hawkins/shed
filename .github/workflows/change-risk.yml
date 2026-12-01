@@ -1,0 +1,147 @@
+name: Change Risk Scoring
+
+on:
+  pull_request:
+    branches: [main]
+  merge_group:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      base_ref:
+        description: "Base git ref or SHA (defaults to origin/main)"
+        required: false
+        default: "origin/main"
+        type: string
+      head_ref:
+        description: "Head git ref or SHA (defaults to HEAD)"
+        required: false
+        default: "HEAD"
+        type: string
+      fail_above:
+        description: "Optional risk score threshold (0-100) to fail above; leave blank for advisory mode"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  change-risk:
+    name: change-risk
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository with full history
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Score change risk and Well-Architected pillars
+        id: score
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha || '' }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha || '' }}
+          MG_BASE_SHA: ${{ github.event.merge_group.base_sha || '' }}
+          MG_HEAD_SHA: ${{ github.event.merge_group.head_sha || '' }}
+          INPUT_BASE_REF: ${{ inputs.base_ref || 'origin/main' }}
+          INPUT_HEAD_REF: ${{ inputs.head_ref || 'HEAD' }}
+          INPUT_FAIL_ABOVE: ${{ inputs.fail_above || '' }}
+        run: |
+          set -euo pipefail
+
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            BASE_REF="$PR_BASE_SHA"
+            HEAD_REF="$PR_HEAD_SHA"
+          elif [ "$EVENT_NAME" = "merge_group" ]; then
+            BASE_REF="$MG_BASE_SHA"
+            HEAD_REF="$MG_HEAD_SHA"
+          else
+            BASE_REF="$INPUT_BASE_REF"
+            HEAD_REF="$INPUT_HEAD_REF"
+          fi
+
+          ARGS=(
+            .github/change-risk/score-change-risk.py
+            --base "$BASE_REF"
+            --head "$HEAD_REF"
+            --json-out change-risk-report.json
+            --markdown-out change-risk-report.md
+            --format summary
+          )
+
+          if [ -n "$INPUT_FAIL_ABOVE" ]; then
+            ARGS+=(--fail-above "$INPUT_FAIL_ABOVE")
+          fi
+
+          python3 "${ARGS[@]}"
+
+      - name: Publish report to GitHub Job Summary
+        if: always()
+        run: |
+          if [ -f change-risk-report.md ]; then
+            cat change-risk-report.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Change Risk report was not generated." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload Change Risk report artifacts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: change-risk-report
+          path: |
+            change-risk-report.json
+            change-risk-report.md
+          retention-days: 14
+          if-no-files-found: warn
+
+      - name: Upsert sticky PR comment (advisory, fail-open on read-only tokens)
+        if: >-
+          always() &&
+          github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+
+          if [ ! -f change-risk-report.md ]; then
+            echo "::notice::Skipping PR comment because change-risk-report.md was not generated."
+            exit 0
+          fi
+
+          COMMENT_PAYLOAD="${RUNNER_TEMP:-/tmp}/change-risk-comment.json"
+          python3 -c '
+          import json, pathlib, sys
+          body = pathlib.Path("change-risk-report.md").read_text(encoding="utf-8")
+          pathlib.Path(sys.argv[1]).write_text(
+              json.dumps({"body": body}),
+              encoding="utf-8",
+          )
+          ' "$COMMENT_PAYLOAD"
+
+          EXISTING_ID=$(gh api "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" --paginate \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and ((.body // "") | contains("<!-- shed-change-risk-report -->"))) | .id' \
+            | head -n 1 || true)
+
+          if [ -n "$EXISTING_ID" ]; then
+            if ! gh api --method PATCH \
+              "repos/${GITHUB_REPOSITORY}/issues/comments/${EXISTING_ID}" \
+              --input "$COMMENT_PAYLOAD" >/dev/null; then
+              echo "::notice::Unable to update PR comment (likely read-only token on automated/fork PR); report is available in Job Summary and artifacts."
+            fi
+          else
+            if ! gh api --method POST \
+              "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" \
+              --input "$COMMENT_PAYLOAD" >/dev/null; then
+              echo "::notice::Unable to create PR comment (likely read-only token on automated/fork PR); report is available in Job Summary and artifacts."
+            fi
+          fi

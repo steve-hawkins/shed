@@ -117,5 +117,9 @@ Before opening or updating a pull request, every agent must run and pass all loc
    ```bash
    dotnet test
    ```
-4. **Independent Read-Only Critic Audit:**
+4. **Change Risk & Well-Architected Assessment** *(advisory pre-PR check)*:
+   ```bash
+   python3 .github/change-risk/score-change-risk.py
+   ```
+5. **Independent Read-Only Critic Audit:**
    Delegate a diff review to the `critic` subagent (`.agents/agents/critic.md`) and resolve all blocking findings before opening or merging the PR.

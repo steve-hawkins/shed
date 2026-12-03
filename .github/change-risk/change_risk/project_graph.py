@@ -249,6 +249,21 @@ def compute_blast_radius(
     else:
         scope_label = "Isolated"
 
+    project_edges: list[dict[str, Any]] = []
+    for csproj_path in sorted(projects.keys()):
+        node = projects[csproj_path]
+        for ref in sorted(node.references):
+            if ref in projects:
+                target = projects[ref]
+                project_edges.append(
+                    {
+                        "from": node.name,
+                        "to": target.name,
+                        "from_is_test": node.is_test,
+                        "to_is_test": target.is_test,
+                    }
+                )
+
     return {
         "score": score,
         "scope_label": scope_label,
@@ -258,6 +273,7 @@ def compute_blast_radius(
         "transitive_prod_dependents": sorted(projects[p].name for p in transitive_prod_paths),
         "impacted_prod_projects": sorted(projects[p].name for p in impacted_prod_paths),
         "verification_scope_test_projects": sorted(projects[p].name for p in verification_test_paths),
+        "project_edges": project_edges,
         "runtime_layers_crossed": runtime_layers,
         "control_plane_touched": control_plane_touched,
         "control_plane_files": control_plane_files,

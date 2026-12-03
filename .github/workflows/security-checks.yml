@@ -65,10 +65,11 @@ jobs:
             jq empty "$file"
           done
 
-      - name: Validate Python telemetry hooks & change-risk engine
+      - name: Validate Python telemetry hooks, change-risk & pr-dossier engines
         run: |
-          python3 -m compileall -q .agents/hooks .github/change-risk
+          python3 -m compileall -q .agents/hooks .github/change-risk .github/pr-dossier
           python3 -m unittest discover -s .github/change-risk/tests -v
+          python3 -m unittest discover -s .github/pr-dossier/tests -v
           python3 -m unittest discover -s .agents/hooks/tests -v
 
       - name: Validate YAML files

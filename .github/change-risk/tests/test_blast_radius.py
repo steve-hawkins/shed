@@ -44,6 +44,14 @@ class TestBlastRadiusAndProjectGraph(unittest.TestCase):
             r_web["verification_scope_test_projects"],
             ["Shed.Architecture.Tests", "Shed.Web.Tests"],
         )
+        self.assertIn(
+            {"from": "Shed.AppHost", "to": "Shed.Web", "from_is_test": False, "to_is_test": False},
+            r_web["project_edges"],
+        )
+        self.assertIn(
+            {"from": "Shed.Web.Tests", "to": "Shed.Web", "from_is_test": True, "to_is_test": False},
+            r_web["project_edges"],
+        )
         # Small-repo smoothing prevents a single Shed.Web tweak from spiking to 80%
         self.assertLess(r_web["score"], 40)
 

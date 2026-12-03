@@ -73,6 +73,19 @@
         ]
       },
       {
+        "id": "pr-dossier-engine",
+        "label": "PR Dossier Engine",
+        "script_globs": [
+          ".github/pr-dossier/render-pr-dossier.py",
+          ".github/pr-dossier/update-pages-hub.py",
+          ".github/pr-dossier/pr_dossier/**/*.py"
+        ],
+        "exclude_globs": [],
+        "test_globs": [
+          ".github/pr-dossier/tests/**/*.py"
+        ]
+      },
+      {
         "id": "otel-telemetry-hook",
         "label": "OTel Telemetry Hook",
         "script_globs": [
@@ -203,6 +216,7 @@
         "tests/**",
         ".github/change-risk/test-*.py",
         ".github/change-risk/tests/**",
+        ".github/pr-dossier/tests/**",
         ".agents/hooks/tests/**"
       ]
     },

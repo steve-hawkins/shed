@@ -29,9 +29,9 @@ The solution follows strict **Clean Architecture** boundaries:
 
 Automated Builder agents are **strictly prohibited** from creating, modifying, or deleting any file in the repository control plane unless explicitly authorized by the human repository owner:
 
-- `.github/` (workflows, `CODEOWNERS`, `dependabot.yml`, `rulesets/`)
+- `.github/` (workflows, `CODEOWNERS`, `dependabot.yml`, `rulesets/`, `change-risk/`, `pr-dossier/`)
 - `.devcontainer/` (container definitions, egress firewall scripts)
-- `.agents/` (subagent definitions such as `critic.md`)
+- `.agents/` (subagent definitions such as `critic.md`, `documenter.md`, skills, hooks)
 - `.semgrep.yml`
 - `stryker-config.json`
 - `AGENTS.md`
@@ -121,5 +121,7 @@ Before opening or updating a pull request, every agent must run and pass all loc
    ```bash
    python3 .github/change-risk/score-change-risk.py
    ```
-5. **Independent Read-Only Critic Audit:**
+5. **Interactive PR Dossier & Walkthrough** *(recommended for multi-layer or High/Critical PRs)*:
+   Invoke `/pr-dossier` or delegate to the `documenter` agent (`.agents/agents/documenter.md`) to generate a schema-validated narrative JSON and self-contained HTML review preview under `/tmp/shed-pr-dossier/index.html` (following `docs/documentation-standard.md` without modifying `src/`, `tests/`, or control-plane files).
+6. **Independent Read-Only Critic Audit:**
    Delegate a diff review to the `critic` subagent (`.agents/agents/critic.md`) and resolve all blocking findings before opening or merging the PR.

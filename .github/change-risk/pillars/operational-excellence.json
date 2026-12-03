@@ -1,0 +1,70 @@
+{
+  "display_name": "Operational Excellence",
+  "path_rules": [
+    {
+      "id": "ops-path-workflows",
+      "globs": [".github/workflows/**", ".github/change-risk/**"],
+      "weight": 16,
+      "max_points": 24,
+      "scope": "Governance & Supply Chain",
+      "reason": "Modifies CI/CD pipelines, enforcement gates, or release automation."
+    },
+    {
+      "id": "ops-path-observability",
+      "globs": [
+        "infra/factory-observability/**",
+        ".agents/hooks/**",
+        "src/service-defaults/**",
+        "src/app-host/**"
+      ],
+      "weight": 16,
+      "max_points": 24,
+      "scope": "Operational Footprint",
+      "reason": "Modifies OpenTelemetry instrumentation, Grafana dashboards, hooks, or Aspire wiring."
+    },
+    {
+      "id": "ops-path-agent-contracts",
+      "globs": [".agents/agents/**", ".agents/skills/**", "AGENTS.md"],
+      "weight": 14,
+      "max_points": 20,
+      "scope": "Governance & Supply Chain",
+      "reason": "Modifies AI software factory agent definitions, skills, or governance contracts."
+    }
+  ],
+  "diff_rules": [
+    {
+      "id": "ops-diff-otel-telemetry",
+      "pattern": "\\b(ActivitySource|Meter|AddOpenTelemetry|SetTag|StartActivity|service\\.namespace|OTEL_EXPORTER)\\b",
+      "direction": "either",
+      "path_globs": ["src/**/*.cs", ".agents/hooks/**", "infra/factory-observability/**"],
+      "weight": 14,
+      "max_points": 22,
+      "scope": "Operational Footprint",
+      "reason": "Modifies OpenTelemetry traces, metrics, or resource attribution attributes."
+    },
+    {
+      "id": "ops-diff-test-skip-or-tautology",
+      "pattern": "(\\[(Fact|Theory)\\s*\\([^)]*Skip\\s*=|Assert\\.True\\s*\\(\\s*true\\s*\\)|Assert\\.False\\s*\\(\\s*false\\s*\\))",
+      "direction": "added",
+      "path_globs": ["tests/**/*.cs"],
+      "weight": 28,
+      "max_points": 35,
+      "scope": "Policy Guardrail",
+      "reason": "Introduces skipped test or tautological assertion violating anti-gaming test integrity."
+    },
+    {
+      "id": "ops-diff-structured-logging",
+      "pattern": "\\b(ILogger|LoggerMessage|LogError|LogWarning|LogCritical)\\b",
+      "direction": "either",
+      "path_globs": ["src/**/*.cs"],
+      "weight": 8,
+      "max_points": 14,
+      "scope": "Operational Footprint",
+      "reason": "Modifies operational logging paths; verify structured fields without sensitive payload leakage."
+    }
+  ],
+  "review_prompts": [
+    "Verify OpenTelemetry span/metric naming, cardinality, and preservation of service.namespace=software-factory.",
+    "Confirm CI workflows, hooks, and skills fail safely and have meaningful automated test coverage."
+  ]
+}

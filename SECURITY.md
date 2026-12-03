@@ -17,7 +17,7 @@ Headless Builder agent devcontainers (`.devcontainer/builder-agent/devcontainer.
 
 Files governing CI, security rules, agent contracts, devcontainers, and AI observability infrastructure are treated as a protected control plane:
 
-- Protected paths: `.github/`, `.devcontainer/`, `.agents/`, `infra/factory-observability/`, `.semgrep.yml`, `stryker-config.json`, `AGENTS.md`, and `docs/FACTORY_ARCHITECTURE.md`.
+- Protected paths: `.github/`, `.devcontainer/`, `.agents/`, `infra/factory-observability/`, `.semgrep.yml`, `stryker-config.json`, `AGENTS.md`, and `docs/factory-architecture.md`.
 - Enforced by `.github/CODEOWNERS`, `.github/workflows/path-guard.yml`, `.github/workflows/security-checks.yml`, `.github/rulesets/main-protection.json`, and the read-only `critic` subagent (`.agents/agents/critic.md`).
 - Direct pushes to `main` are blocked; automated agents cannot approve or bypass control-plane protections.
 

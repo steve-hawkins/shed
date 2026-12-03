@@ -23,7 +23,7 @@ rules:
     pattern: "[AllowAnonymous]"
     paths:
       include:
-        - "src/Api/**"
+        - "src/api/**"
     message: "AI agents must not add [AllowAnonymous] to endpoints without explicit human review."
     languages: [csharp]
     severity: WARNING
@@ -53,7 +53,7 @@ rules:
           regex: ".*DbContext$"
     paths:
       include:
-        - "src/Api/**"
+        - "src/api/**"
     message: "Minimal API endpoints must dispatch commands/queries via Application handlers rather than injecting DbContext directly."
     languages: [csharp]
     severity: ERROR

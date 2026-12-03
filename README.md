@@ -10,15 +10,19 @@ We will get onto this once the base software factory is set up...
 
 Repository rules and control-plane protections ensure automated Builder agents cannot weaken security, tests, or infrastructure:
 
-- **Agent Contract:** [`AGENTS.md`](AGENTS.md) defines Clean Architecture boundaries (`src/Domain`, `src/Application`, `src/Infrastructure`, `src/Api`, `src/Worker`, `src/AppHost`, `tests/*`), secret hygiene, and pre-PR verification requirements.
+- **Agent Contract:** [`AGENTS.md`](AGENTS.md) defines Clean Architecture boundaries (`src/domain`, `src/application`, `src/infrastructure`, `src/api`, `src/worker`, `src/app-host`, `src/service-defaults`, `src/web`, `tests/*`), secret hygiene, and pre-PR verification requirements.
 - **Static Policy Enforcement:** [`.semgrep.yml`](.semgrep.yml) blocks missing controller auth, raw SQL interpolation, `DbContext` in Minimal API endpoints, sync-over-async, empty `catch` blocks, hardcoded credentials, skipped tests, and tautological assertions.
 - **Secret Scanning & Policy:** [`SECURITY.md`](SECURITY.md) documents our zero-secrets-on-disk policy; Gitleaks runs locally and in CI.
 - **CI Workflows:**
   - [`.github/workflows/path-guard.yml`](.github/workflows/path-guard.yml) blocks unauthorized edits to protected control-plane files.
-  - [`.github/workflows/security-checks.yml`](.github/workflows/security-checks.yml) runs `gitleaks`, `semgrep`, and `config-validation` on PRs, merge groups, and pushes to `main`.
+  - [`.github/workflows/security-checks.yml`](.github/workflows/security-checks.yml) runs `gitleaks`, `semgrep`, and `config-validation` (including change-risk policy and engine tests) on PRs, merge groups, and pushes to `main`.
+  - [`.github/workflows/change-risk.yml`](.github/workflows/change-risk.yml) runs deterministic Change Risk & 6-pillar Well-Architected scoring on PRs and merge groups, publishing an advisory sticky PR comment, Job Summary, and metadata-only JSON/Markdown artifacts.
+  - [`.github/workflows/pr-dossier.yml`](.github/workflows/pr-dossier.yml) renders self-contained interactive PR review dossiers (`.github/pr-dossier/`), publishes ephemeral previews (`/pr-<n>/`) and a persistent **PR Review Hub & Merged PR Changelog** on an orphan `gh-pages` branch, uploads `pr-dossier-html` artifacts, and upserts a compact sticky PR comment.
   - [`.github/dependabot.yml`](.github/dependabot.yml) schedules weekly dependency updates for GitHub Actions and container configs.
+- **Change Risk Scoring & Well-Architected Engine:** [`.github/change-risk/score-change-risk.py`](.github/change-risk/score-change-risk.py) and [`.github/change-risk/risk-policy.json`](.github/change-risk/risk-policy.json) compute deterministic size, production `.csproj` blast radius, test verification scope, and 6-pillar Well-Architected Framework risk scores; usable locally via `/change-risk` ([`.agents/skills/change-risk/SKILL.md`](.agents/skills/change-risk/SKILL.md)) and handed off as read-only input to `critic`.
+- **Documentation Standard, `documenter` Agent & Interactive PR Dossier:** [`docs/documentation-standard.md`](docs/documentation-standard.md), [`.agents/agents/documenter.md`](.agents/agents/documenter.md), and [`.agents/skills/pr-dossier/SKILL.md`](.agents/skills/pr-dossier/SKILL.md) produce schema-validated PR review walkthroughs without modifying `src/`, `tests/`, or control-plane files, while preserving strict separation of duties from `critic`.
 - **Branch Protection & Code Ownership:** [`.github/CODEOWNERS`](.github/CODEOWNERS) and [`.github/rulesets/main-protection.json`](.github/rulesets/main-protection.json) protect `main` with PR review, code-owner approval, and required status checks.
-- **Independent Critic Agent & Skill:** [`.agents/agents/critic.md`](.agents/agents/critic.md) and [`.agents/skills/critic-review/SKILL.md`](.agents/skills/critic-review/SKILL.md) define the read-only pre-PR reviewer.
+- **Independent Critic Agent & Skill:** [`.agents/agents/critic.md`](.agents/agents/critic.md) and [`.agents/skills/critic-review/SKILL.md`](.agents/skills/critic-review/SKILL.md) define the read-only pre-PR reviewer (with qualitative Well-Architected review handoff).
 
 ---
 
@@ -103,3 +107,31 @@ The review checklist lives in the reusable skill [`.agents/skills/critic-review/
 - **Frontmatter model restriction (`agy 1.5.14`):** Antigravity CLI custom agent YAML frontmatter only accepts tier aliases (`pro` or `flash`) in the `model:` field. Specifying a concrete model ID (such as `claude-sonnet-5-5-medium` or `claude-sonnet-5-5`) causes `agy` to silently skip loading the agent file. For now, [`.agents/agents/critic.md`](.agents/agents/critic.md) is set to `model: pro`.
 - **Why this pushes us toward Google AI Studio (and `--with-litellm`) for the full factory demo:** While `agy` on Google AI Pro is great for interactive development, true automated **cross-family verification** (e.g., an independent non-Gemini Critic auditing a Gemini Builder's PR automatically), deterministic model pinning per factory stage, and unattended CI execution require explicit API-level model routing. Setting up **Google AI Studio** (alongside Anthropic/provider API keys through the optional `--with-litellm` gateway) unlocks exact per-stage model routing, full cross-family Builder/Critic separation, and end-to-end automated factory demos.
 - **Workaround for headless CLI runs:** Until `agy` supports explicit model IDs in agent frontmatter, you can override the model at invocation time via `./infra/factory-observability/run-agent.sh --stage critic --agent critic --model <model-id> --prompt "..."`.
+
+---
+
+## How to Invoke the `documenter` Agent & GitHub Pages PR Review Hub
+
+The interactive PR Dossier workflow combines deterministic Change Risk + SVG architecture maps + CI checks + standalone Critic verdicts with optional prose walkthroughs authored by the `documenter` agent ([`.agents/agents/documenter.md`](.agents/agents/documenter.md)):
+
+- **Interactive skill:** Run `/pr-dossier` inside an `agy` session to generate a schema-validated narrative JSON and open `/tmp/shed-pr-dossier/index.html` locally (zero workspace mutation).
+- **Dedicated agent:** Run `agy --agent documenter -p "Generate a PR dossier for the current branch diff"` or via the metered wrapper:
+  ```bash
+  ./infra/factory-observability/run-agent.sh \
+    --stage documenter --agent documenter --issue 12 --lane feature \
+    --prompt "Run /pr-dossier for the current branch diff"
+  ```
+- **Deterministic-only local preview (no LLM required):**
+  ```bash
+  python3 .github/pr-dossier/render-pr-dossier.py --out /tmp/shed-pr-dossier/index.html
+  ```
+
+### One-Time GitHub Pages Setup (PR Review Hub & Merged Changelog)
+
+All published dossiers live exclusively on an orphan `gh-pages` branch so `main` stays 100% clean:
+
+1. Trigger [`.github/workflows/pr-dossier.yml`](.github/workflows/pr-dossier.yml) once (automatically on the first PR after merge, or via **Actions → PR Dossier & Review Hub → Run workflow**) to initialize the orphan `gh-pages` branch.
+2. In **GitHub → Settings → Pages → Build and deployment**:
+   - **Source:** `Deploy from a branch`
+   - **Branch:** `gh-pages` / `/ (root)`
+3. Open `https://steve-hawkins.github.io/shed/` for the live **Shed PR Review Hub** (active `/pr-<number>/` previews + searchable `/changelog/` archive of all merged PR dossiers).

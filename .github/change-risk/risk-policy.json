@@ -1,0 +1,237 @@
+{
+  "schema_version": "1.0",
+  "policy_name": "shed-change-risk-policy",
+  "weights": {
+    "size": 0.20,
+    "blast_radius": 0.30,
+    "pillar_composite": 0.50
+  },
+  "pillar_aggregation": {
+    "max_weight": 0.55,
+    "top2_weight": 0.30,
+    "mean_weight": 0.15
+  },
+  "tiers": [
+    { "name": "Low", "min": 0, "max": 24 },
+    { "name": "Medium", "min": 25, "max": 49 },
+    { "name": "High", "min": 50, "max": 74 },
+    { "name": "Critical", "min": 75, "max": 100 }
+  ],
+  "escalation_floors": {
+    "control_plane_floor": 55,
+    "single_pillar_threshold": 75,
+    "single_pillar_floor": 60,
+    "security_critical_threshold": 80,
+    "blast_radius_critical_threshold": 50,
+    "security_blast_floor": 75
+  },
+  "critic_handoff": {
+    "elevated_pillar_threshold": 25
+  },
+  "size_calibration": {
+    "churn_saturation_lines": 600,
+    "files_saturation_count": 20,
+    "dirs_saturation_count": 10,
+    "deletions_saturation_count": 8,
+    "churn_weight": 0.45,
+    "files_weight": 0.25,
+    "dirs_weight": 0.20,
+    "deletions_weight": 0.10
+  },
+  "blast_radius": {
+    "prod_project_prefix": "src/",
+    "test_project_prefix": "tests/",
+    "dependent_saturation_count": 6.0,
+    "small_repo_reference_prod_projects": 8.0,
+    "fanin_max_points": 55,
+    "layer_points_per_layer": 5,
+    "layer_max_points": 20,
+    "shared_foundation_bonus": 10,
+    "solution_wide_bonus": 40,
+    "control_plane_bonus": 45
+  },
+  "verification_gap": {
+    "min_non_blank_lines": 25,
+    "max_penalty": 15,
+    "dotnet_prod_globs": ["src/**"],
+    "dotnet_test_globs": ["tests/**"],
+    "dotnet_missing_tests_penalty": 10,
+    "dotnet_test_deletion_penalty": 8,
+    "factory_missing_tests_penalty": 8,
+    "factory_script_groups": [
+      {
+        "id": "change-risk-engine",
+        "label": "Change Risk Engine",
+        "script_globs": [
+          ".github/change-risk/score-change-risk.py",
+          ".github/change-risk/change_risk/**/*.py"
+        ],
+        "exclude_globs": [],
+        "test_globs": [
+          ".github/change-risk/test-change-risk.py",
+          ".github/change-risk/tests/**/*.py"
+        ]
+      },
+      {
+        "id": "pr-dossier-engine",
+        "label": "PR Dossier Engine",
+        "script_globs": [
+          ".github/pr-dossier/render-pr-dossier.py",
+          ".github/pr-dossier/update-pages-hub.py",
+          ".github/pr-dossier/pr_dossier/**/*.py"
+        ],
+        "exclude_globs": [],
+        "test_globs": [
+          ".github/pr-dossier/tests/**/*.py"
+        ]
+      },
+      {
+        "id": "otel-telemetry-hook",
+        "label": "OTel Telemetry Hook",
+        "script_globs": [
+          ".agents/hooks/*.py",
+          ".agents/hooks/otel_telemetry/**/*.py"
+        ],
+        "exclude_globs": [
+          ".agents/hooks/*test*.py",
+          ".agents/hooks/tests/**"
+        ],
+        "test_globs": [
+          "infra/factory-observability/smoke-test*.sh",
+          ".agents/hooks/*test*.py",
+          ".agents/hooks/tests/**/*.py"
+        ]
+      },
+      {
+        "id": "factory-observability-scripts",
+        "label": "Factory Observability Scripts",
+        "script_globs": ["infra/factory-observability/*.sh"],
+        "exclude_globs": ["infra/factory-observability/smoke-test*.sh"],
+        "test_globs": ["infra/factory-observability/smoke-test*.sh"]
+      }
+    ]
+  },
+  "ignored_churn_globs": [
+    "**/packages.lock.json",
+    "**/package-lock.json",
+    "**/yarn.lock",
+    "**/pnpm-lock.yaml",
+    "**/*.min.js",
+    "**/*.min.css",
+    "**/*.map",
+    "**/*.svg",
+    "**/*.png",
+    "**/*.jpg",
+    "**/*.jpeg",
+    "**/*.gif",
+    "**/*.ico",
+    "**/*.woff",
+    "**/*.woff2",
+    "**/bin/**",
+    "**/obj/**",
+    "TestResults/**",
+    "StrykerOutput/**"
+  ],
+  "control_plane_globs": [
+    ".github/**",
+    ".devcontainer/**",
+    ".agents/**",
+    "infra/factory-observability/**",
+    ".semgrep.yml",
+    "stryker-config.json",
+    "AGENTS.md",
+    "docs/factory-architecture.md"
+  ],
+  "solution_wide_globs": [
+    "Directory.Build.props",
+    "Directory.Packages.props",
+    "global.json",
+    "shed.slnx",
+    ".config/dotnet-tools.json"
+  ],
+  "impact_areas": [
+    {
+      "name": "Control Plane & Governance",
+      "layer": "control-plane",
+      "globs": [
+        ".github/**",
+        ".devcontainer/**",
+        ".agents/**",
+        ".semgrep.yml",
+        "stryker-config.json",
+        "AGENTS.md",
+        "docs/factory-architecture.md"
+      ]
+    },
+    {
+      "name": "Solution & Supply Chain",
+      "layer": "supply-chain",
+      "globs": [
+        "Directory.Build.props",
+        "Directory.Packages.props",
+        "global.json",
+        "shed.slnx",
+        ".config/**"
+      ]
+    },
+    {
+      "name": "Domain Core",
+      "layer": "domain",
+      "globs": ["src/domain/**"]
+    },
+    {
+      "name": "Application Use Cases",
+      "layer": "application",
+      "globs": ["src/application/**"]
+    },
+    {
+      "name": "Infrastructure & Persistence",
+      "layer": "infrastructure",
+      "globs": ["src/infrastructure/**"]
+    },
+    {
+      "name": "API & Web Surface",
+      "layer": "edge",
+      "globs": ["src/api/**", "src/web/**"]
+    },
+    {
+      "name": "Background Workers",
+      "layer": "worker",
+      "globs": ["src/worker/**"]
+    },
+    {
+      "name": "Orchestration & Service Defaults",
+      "layer": "platform",
+      "globs": ["src/app-host/**", "src/service-defaults/**"]
+    },
+    {
+      "name": "Factory Observability & FinOps",
+      "layer": "observability",
+      "globs": ["infra/factory-observability/**", ".agents/hooks/**"]
+    },
+    {
+      "name": "Tests & Verification",
+      "layer": "tests",
+      "globs": [
+        "tests/**",
+        ".github/change-risk/test-*.py",
+        ".github/change-risk/tests/**",
+        ".github/pr-dossier/tests/**",
+        ".agents/hooks/tests/**"
+      ]
+    },
+    {
+      "name": "Documentation",
+      "layer": "docs",
+      "globs": ["docs/**", "README.md", "SECURITY.md", "**/*.md"]
+    }
+  ],
+  "pillar_files": {
+    "reliability": "pillars/reliability.json",
+    "security": "pillars/security.json",
+    "performance_efficiency": "pillars/performance-efficiency.json",
+    "operational_excellence": "pillars/operational-excellence.json",
+    "cost_optimisation": "pillars/cost-optimisation.json",
+    "sustainability": "pillars/sustainability.json"
+  }
+}

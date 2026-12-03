@@ -88,7 +88,7 @@ public sealed class SolutionArchitectureTests
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir is not null)
         {
-            if (File.Exists(Path.Combine(dir.FullName, "Shed.slnx")))
+            if (File.Exists(Path.Combine(dir.FullName, "shed.slnx")))
             {
                 return dir.FullName;
             }
@@ -96,6 +96,6 @@ public sealed class SolutionArchitectureTests
             dir = dir.Parent;
         }
 
-        throw new InvalidOperationException("Could not locate Shed.slnx from test output directory.");
+        throw new InvalidOperationException("Could not locate shed.slnx from test output directory.");
     }
 }

@@ -1,0 +1,461 @@
+name: PR Dossier & Review Hub
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, closed]
+  issue_comment:
+    types: [created, edited]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: "Pull request number to rebuild and publish"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+  checks: read
+
+concurrency:
+  group: shed-gh-pages-publish
+  cancel-in-progress: false
+
+jobs:
+  pr-dossier:
+    name: pr-dossier
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    if: >-
+      github.event_name == 'pull_request' ||
+      github.event_name == 'workflow_dispatch' ||
+      (
+        github.event_name == 'issue_comment' &&
+        github.event.issue.pull_request != null &&
+        github.event.issue.state == 'open' &&
+        (
+          contains(fromJson('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association) ||
+          github.event.comment.user.login == 'github-actions[bot]'
+        ) &&
+        (
+          contains(github.event.comment.body, '<!-- shed-pr-dossier-narrative:v1 -->') ||
+          contains(github.event.comment.body, '<!-- shed-critic-report -->') ||
+          contains(github.event.comment.body, '## Critic Verdict:')
+        )
+      )
+
+    steps:
+      # Security invariant: always check out trusted `main` scripts, never execute PR head code.
+      - name: Check out trusted main branch
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Verify renderer availability on main
+        id: check_engine
+        run: |
+          if [ ! -f .github/pr-dossier/render-pr-dossier.py ] || [ ! -f .github/pr-dossier/update-pages-hub.py ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::PR Dossier engine is not yet merged on main; skipping trusted CI publish until merged."
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Resolve PR context, check runs, and trusted comments
+        id: ctx
+        if: steps.check_engine.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          PR_NUMBER_EVENT: ${{ github.event.pull_request.number || github.event.issue.number || inputs.pr_number }}
+          WORKFLOW_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          WORK_DIR="${RUNNER_TEMP}/shed-pr-dossier"
+          mkdir -p "$WORK_DIR"
+
+          PR_NUM="$PR_NUMBER_EVENT"
+          if ! [[ "$PR_NUM" =~ ^[0-9]+$ ]]; then
+            echo "::error::Invalid PR number: $PR_NUM"
+            exit 1
+          fi
+
+          gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUM}" > "${WORK_DIR}/pr-raw.json"
+
+          OWNER="${GITHUB_REPOSITORY%%/*}"
+          REPO_NAME="${GITHUB_REPOSITORY##*/}"
+          PAGES_BASE_URL="https://${OWNER}.github.io/${REPO_NAME}/"
+
+          PR_STATE=$(jq -r '.state' "${WORK_DIR}/pr-raw.json")
+          PR_MERGED=$(jq -r '.merged' "${WORK_DIR}/pr-raw.json")
+          BASE_SHA=$(jq -r '.base.sha' "${WORK_DIR}/pr-raw.json")
+          HEAD_SHA=$(jq -r '.head.sha' "${WORK_DIR}/pr-raw.json")
+          IS_SAME_REPO=$(jq -r --arg repo "$GITHUB_REPOSITORY" '(.head.repo.full_name // "") == $repo' "${WORK_DIR}/pr-raw.json")
+
+          if [ "$PR_STATE" = "closed" ] && [ "$PR_MERGED" = "true" ]; then
+            HUB_ACTION="archive-merged"
+            PREVIEW_URL="${PAGES_BASE_URL}changelog/pr-${PR_NUM}/"
+            HUB_REL_URL="../../index.html"
+          elif [ "$PR_STATE" = "closed" ]; then
+            HUB_ACTION="cleanup-closed"
+            PREVIEW_URL=""
+            HUB_REL_URL=""
+          else
+            HUB_ACTION="publish-open"
+            PREVIEW_URL="${PAGES_BASE_URL}pr-${PR_NUM}/"
+            HUB_REL_URL="../index.html"
+          fi
+
+          echo "pr_number=${PR_NUM}" >> "$GITHUB_OUTPUT"
+          echo "hub_action=${HUB_ACTION}" >> "$GITHUB_OUTPUT"
+          echo "base_sha=${BASE_SHA}" >> "$GITHUB_OUTPUT"
+          echo "head_sha=${HEAD_SHA}" >> "$GITHUB_OUTPUT"
+          echo "is_same_repo=${IS_SAME_REPO}" >> "$GITHUB_OUTPUT"
+          echo "pages_base_url=${PAGES_BASE_URL}" >> "$GITHUB_OUTPUT"
+          echo "preview_url=${PREVIEW_URL}" >> "$GITHUB_OUTPUT"
+          echo "hub_rel_url=${HUB_REL_URL}" >> "$GITHUB_OUTPUT"
+          echo "work_dir=${WORK_DIR}" >> "$GITHUB_OUTPUT"
+
+          if [ "$HUB_ACTION" = "cleanup-closed" ]; then
+            exit 0
+          fi
+
+          # Fetch PR commit objects read-only without checking out PR head code
+          git fetch --no-tags origin "refs/pull/${PR_NUM}/head:refs/remotes/origin/pr-${PR_NUM}" "$BASE_SHA" >/dev/null 2>&1 || \
+            git fetch --no-tags origin "refs/pull/${PR_NUM}/head" >/dev/null 2>&1 || true
+
+          # Fetch check runs for HEAD_SHA (slurped across pages into a single valid JSON array)
+          gh api "repos/${GITHUB_REPOSITORY}/commits/${HEAD_SHA}/check-runs" --paginate --slurp \
+            > "${WORK_DIR}/check-runs-raw.json" || echo "[]" > "${WORK_DIR}/check-runs-raw.json"
+
+          # Fetch issue comments (slurped across pages) and filter strictly to trusted authors
+          gh api "repos/${GITHUB_REPOSITORY}/issues/${PR_NUM}/comments" --paginate --slurp \
+            > "${WORK_DIR}/comments-raw.json"
+
+          python3 - "$WORK_DIR" "$GITHUB_REPOSITORY" "$WORKFLOW_RUN_URL" "$PAGES_BASE_URL" <<'PY'
+          import json
+          import pathlib
+          import re
+          import sys
+
+          work_dir = pathlib.Path(sys.argv[1])
+          repo = sys.argv[2]
+          run_url = sys.argv[3]
+          pages_base = sys.argv[4]
+
+          pr = json.loads((work_dir / "pr-raw.json").read_text(encoding="utf-8"))
+          raw_checks = json.loads((work_dir / "check-runs-raw.json").read_text(encoding="utf-8") or "[]")
+          check_runs = []
+          for page in (raw_checks if isinstance(raw_checks, list) else [raw_checks]):
+              if isinstance(page, dict) and isinstance(page.get("check_runs"), list):
+                  check_runs.extend(page["check_runs"])
+              elif isinstance(page, list):
+                  check_runs.extend(page)
+
+          # Deduplicate check runs by latest id per name
+          latest_by_name = {}
+          for cr in check_runs:
+              if not isinstance(cr, dict) or not cr.get("name"):
+                  continue
+              name = str(cr["name"])
+              prev = latest_by_name.get(name)
+              if prev is None or int(cr.get("id", 0)) >= int(prev.get("id", 0)):
+                  latest_by_name[name] = cr
+
+          pr_meta = {
+              "repo": repo,
+              "pr_number": int(pr["number"]),
+              "title": str(pr.get("title") or ""),
+              "pr_url": str(pr.get("html_url") or ""),
+              "author": str((pr.get("user") or {}).get("login") or ""),
+              "base_branch": str((pr.get("base") or {}).get("ref") or "main"),
+              "head_branch": str((pr.get("head") or {}).get("ref") or ""),
+              "base_sha": str((pr.get("base") or {}).get("sha") or ""),
+              "head_sha": str((pr.get("head") or {}).get("sha") or ""),
+              "state": "merged" if pr.get("merged") else str(pr.get("state") or "open"),
+              "merged_at": str(pr.get("merged_at") or ""),
+              "updated_at": str(pr.get("updated_at") or ""),
+              "workflow_run_url": run_url,
+              "pages_base_url": pages_base,
+              "check_runs": [
+                  {
+                      "name": str(cr["name"]),
+                      "status": str(cr.get("status") or "completed"),
+                      "conclusion": str(cr.get("conclusion") or cr.get("status") or "pending"),
+                      "url": str(cr.get("html_url") or ""),
+                  }
+                  for cr in sorted(latest_by_name.values(), key=lambda x: str(x["name"]).lower())
+              ],
+          }
+          (work_dir / "pr-meta.json").write_text(json.dumps(pr_meta, indent=2), encoding="utf-8")
+
+          # Extract latest trusted narrative and latest trusted critic report
+          trusted_assoc = {"OWNER", "MEMBER", "COLLABORATOR"}
+          raw_comments = json.loads((work_dir / "comments-raw.json").read_text(encoding="utf-8") or "[]")
+          comments = []
+          for page in (raw_comments if isinstance(raw_comments, list) else []):
+              if isinstance(page, list):
+                  comments.extend(page)
+              elif isinstance(page, dict):
+                  comments.append(page)
+
+          latest_narrative = None
+          latest_critic = None
+          verdict_re = re.compile(r"(?im)^##\s+Critic\s+Verdict\s*:\s*[\[*`\s]*(PASS|FAIL)[\]*`\s]*$")
+
+          for c in comments:
+              if not isinstance(c, dict):
+                  continue
+              assoc = str(c.get("author_association") or "")
+              login = str((c.get("user") or {}).get("login") or "")
+              if assoc not in trusted_assoc and login != "github-actions[bot]":
+                  continue
+              body = str(c.get("body") or "")
+              is_dossier_or_risk_comment = (
+                  "<!-- shed-pr-dossier-narrative:v1 -->" in body
+                  or "<!-- shed-pr-dossier-comment -->" in body
+                  or "<!-- shed-change-risk-report -->" in body
+              )
+              if "<!-- shed-pr-dossier-narrative:v1 -->" in body:
+                  latest_narrative = c
+              elif not is_dossier_or_risk_comment and (
+                  "<!-- shed-critic-report -->" in body or verdict_re.search(body)
+              ):
+                  latest_critic = c
+
+          if latest_narrative is not None:
+              (work_dir / "narrative-comment.md").write_text(str(latest_narrative.get("body") or ""), encoding="utf-8")
+          if latest_critic is not None:
+              (work_dir / "critic-comment.md").write_text(str(latest_critic.get("body") or ""), encoding="utf-8")
+              (work_dir / "critic-meta.json").write_text(
+                  json.dumps(
+                      {
+                          "author": str((latest_critic.get("user") or {}).get("login") or ""),
+                          "url": str(latest_critic.get("html_url") or ""),
+                      }
+                  ),
+                  encoding="utf-8",
+              )
+          PY
+
+      - name: Score change risk & render self-contained PR Dossier HTML
+        if: steps.check_engine.outputs.ready == 'true' && steps.ctx.outputs.hub_action != 'cleanup-closed'
+        env:
+          WORK_DIR: ${{ steps.ctx.outputs.work_dir }}
+          BASE_SHA: ${{ steps.ctx.outputs.base_sha }}
+          HEAD_SHA: ${{ steps.ctx.outputs.head_sha }}
+          HUB_REL_URL: ${{ steps.ctx.outputs.hub_rel_url }}
+          PREVIEW_URL: ${{ steps.ctx.outputs.preview_url }}
+        run: |
+          set -euo pipefail
+
+          python3 .github/change-risk/score-change-risk.py \
+            --base "$BASE_SHA" \
+            --head "$HEAD_SHA" \
+            --json-out "${WORK_DIR}/change-risk.json" \
+            --format summary
+
+          RENDER_ARGS=(
+            .github/pr-dossier/render-pr-dossier.py
+            --change-risk-json "${WORK_DIR}/change-risk.json"
+            --base "$BASE_SHA"
+            --head "$HEAD_SHA"
+            --pr-meta-json "${WORK_DIR}/pr-meta.json"
+            --hub-url "$HUB_REL_URL"
+            --preview-url "$PREVIEW_URL"
+            --out "${WORK_DIR}/index.html"
+            --sticky-comment-out "${WORK_DIR}/sticky-comment.md"
+          )
+
+          if [ -f "${WORK_DIR}/narrative-comment.md" ]; then
+            RENDER_ARGS+=(--narrative "${WORK_DIR}/narrative-comment.md")
+          fi
+
+          if [ -f "${WORK_DIR}/critic-comment.md" ]; then
+            CRITIC_AUTHOR=$(jq -r '.author // ""' "${WORK_DIR}/critic-meta.json")
+            CRITIC_URL=$(jq -r '.url // ""' "${WORK_DIR}/critic-meta.json")
+            RENDER_ARGS+=(
+              --critic-report "${WORK_DIR}/critic-comment.md"
+              --critic-author "$CRITIC_AUTHOR"
+              --critic-url "$CRITIC_URL"
+            )
+          fi
+
+          python3 "${RENDER_ARGS[@]}"
+
+          # Build hub manifest entry metadata JSON
+          python3 - "$WORK_DIR" <<'PY'
+          import json
+          import pathlib
+          import sys
+
+          sys.path.insert(0, ".github/pr-dossier")
+          from pr_dossier.critic_parser import parse_critic_report
+          from pr_dossier.narrative import load_and_validate_narrative
+
+          work_dir = pathlib.Path(sys.argv[1])
+          pr_meta = json.loads((work_dir / "pr-meta.json").read_text(encoding="utf-8"))
+          cr = json.loads((work_dir / "change-risk.json").read_text(encoding="utf-8"))
+
+          has_narrative = False
+          is_stale = False
+          headline = ""
+          narr_path = work_dir / "narrative-comment.md"
+          if narr_path.is_file():
+              nr = load_and_validate_narrative(
+                  narr_path.read_text(encoding="utf-8"),
+                  current_head_sha=pr_meta.get("head_sha", ""),
+              )
+              if nr.valid:
+                  has_narrative = True
+                  is_stale = nr.is_stale
+                  headline = str(nr.data.get("executive_summary", {}).get("headline", ""))
+
+          critic_verdict = "PENDING"
+          crit_path = work_dir / "critic-comment.md"
+          if crit_path.is_file():
+              critic_verdict = parse_critic_report(crit_path.read_text(encoding="utf-8")).verdict
+
+          br = cr.get("components", {}).get("blast_radius", {})
+          size = cr.get("components", {}).get("size", {})
+          entry = {
+              "title": pr_meta.get("title", ""),
+              "pr_url": pr_meta.get("pr_url", ""),
+              "author": pr_meta.get("author", ""),
+              "head_sha": pr_meta.get("head_sha", ""),
+              "updated_at": pr_meta.get("updated_at", ""),
+              "merged_at": pr_meta.get("merged_at", ""),
+              "overall_score": int(cr.get("overall_score", 0)),
+              "risk_tier": str(cr.get("risk_tier", "Low")),
+              "scope_label": str(br.get("scope_label", "Isolated")),
+              "files_changed": int(size.get("files_changed", 0)),
+              "has_narrative": has_narrative,
+              "is_stale": is_stale,
+              "critic_verdict": critic_verdict,
+              "impacted_areas": [str(a.get("name", "")) for a in cr.get("impact_areas", []) if a.get("name")],
+              "headline": headline,
+          }
+          (work_dir / "hub-entry.json").write_text(json.dumps(entry, indent=2), encoding="utf-8")
+          PY
+
+      - name: Upload self-contained PR Dossier HTML artifact
+        if: steps.check_engine.outputs.ready == 'true' && steps.ctx.outputs.hub_action != 'cleanup-closed'
+        uses: actions/upload-artifact@v7
+        with:
+          name: pr-dossier-html
+          path: ${{ steps.ctx.outputs.work_dir }}/index.html
+          retention-days: 14
+          if-no-files-found: warn
+
+      - name: Publish to orphan gh-pages branch (PR Hub & Changelog)
+        if: >-
+          steps.check_engine.outputs.ready == 'true' &&
+          (steps.ctx.outputs.is_same_repo == 'true' || github.event_name == 'workflow_dispatch')
+        env:
+          WORK_DIR: ${{ steps.ctx.outputs.work_dir }}
+          PR_NUMBER: ${{ steps.ctx.outputs.pr_number }}
+          HUB_ACTION: ${{ steps.ctx.outputs.hub_action }}
+        run: |
+          set -euo pipefail
+          SITE_DIR="${RUNNER_TEMP}/gh-pages-site"
+          rm -rf "$SITE_DIR"
+
+          if git ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1; then
+            git fetch --depth=1 origin gh-pages:refs/remotes/origin/gh-pages
+            git worktree add --detach "$SITE_DIR" refs/remotes/origin/gh-pages
+            git -C "$SITE_DIR" checkout -B gh-pages refs/remotes/origin/gh-pages
+          else
+            # Use a worktree of the checked-out repo so it inherits actions/checkout credentials
+            git worktree add --detach "$SITE_DIR" HEAD
+            git -C "$SITE_DIR" checkout --orphan gh-pages
+            git -C "$SITE_DIR" rm -rfq --ignore-unmatch .
+          fi
+
+          git -C "$SITE_DIR" config user.name "github-actions[bot]"
+          git -C "$SITE_DIR" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          HUB_ARGS=(
+            .github/pr-dossier/update-pages-hub.py
+            "$HUB_ACTION"
+            --site-dir "$SITE_DIR"
+            --pr-number "$PR_NUMBER"
+            --repo "$GITHUB_REPOSITORY"
+          )
+
+          if [ "$HUB_ACTION" != "cleanup-closed" ]; then
+            HUB_ARGS+=(
+              --dossier-html "${WORK_DIR}/index.html"
+              --entry-json "${WORK_DIR}/hub-entry.json"
+            )
+          fi
+
+          python3 "${HUB_ARGS[@]}"
+
+          git -C "$SITE_DIR" add -A
+          if git -C "$SITE_DIR" diff --cached --quiet; then
+            echo "No changes to publish on gh-pages."
+            exit 0
+          fi
+
+          git -C "$SITE_DIR" commit -m "chore(pr-dossier): ${HUB_ACTION} PR #${PR_NUMBER}"
+
+          # Retry push with rebase guard in case of concurrent updates; fail-open on read-only tokens
+          PUSHED=false
+          for attempt in 1 2 3; do
+            if git -C "$SITE_DIR" push origin HEAD:gh-pages; then
+              PUSHED=true
+              break
+            fi
+            echo "Push attempt ${attempt} failed; fetching gh-pages and retrying..."
+            if git -C "$SITE_DIR" fetch --depth=1 origin gh-pages && \
+               git -C "$SITE_DIR" rebase origin/gh-pages; then
+              continue
+            fi
+            break
+          done
+
+          if [ "$PUSHED" != "true" ]; then
+            echo "::notice::Unable to push to gh-pages (likely read-only token or Pages branch policy); PR Dossier HTML is still available via workflow artifacts."
+          fi
+
+      - name: Upsert compact sticky PR comment (fail-open on read-only tokens)
+        if: >-
+          steps.check_engine.outputs.ready == 'true' &&
+          steps.ctx.outputs.hub_action != 'cleanup-closed' &&
+          (steps.ctx.outputs.is_same_repo == 'true' || github.event_name == 'workflow_dispatch')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WORK_DIR: ${{ steps.ctx.outputs.work_dir }}
+          PR_NUMBER: ${{ steps.ctx.outputs.pr_number }}
+        run: |
+          set -euo pipefail
+          if [ ! -f "${WORK_DIR}/sticky-comment.md" ]; then
+            exit 0
+          fi
+
+          COMMENT_PAYLOAD="${WORK_DIR}/sticky-comment.json"
+          python3 - "${WORK_DIR}/sticky-comment.md" "$COMMENT_PAYLOAD" <<'PY'
+          import json, pathlib, sys
+          body = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
+          pathlib.Path(sys.argv[2]).write_text(json.dumps({"body": body}), encoding="utf-8")
+          PY
+
+          EXISTING_ID=$(gh api "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" --paginate \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and ((.body // "") | contains("<!-- shed-pr-dossier-comment -->"))) | .id' \
+            | head -n 1 || true)
+
+          if [ -n "$EXISTING_ID" ]; then
+            if ! gh api --method PATCH \
+              "repos/${GITHUB_REPOSITORY}/issues/comments/${EXISTING_ID}" \
+              --input "$COMMENT_PAYLOAD" >/dev/null; then
+              echo "::notice::Unable to update PR Dossier sticky comment (likely read-only token)."
+            fi
+          else
+            if ! gh api --method POST \
+              "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" \
+              --input "$COMMENT_PAYLOAD" >/dev/null; then
+              echo "::notice::Unable to create PR Dossier sticky comment (likely read-only token)."
+            fi
+          fi

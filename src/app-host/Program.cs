@@ -2,7 +2,7 @@ using Aspire.Hosting;
 
 var builder = DistributedApplication.CreateBuilder(args);
 
-var web = builder.AddDotnetProject("shed", "../Web/Shed.Web.csproj")
+var web = builder.AddDotnetProject("shed", "../web/Shed.Web.csproj")
     .WithExternalHttpEndpoints()
     .WithHttpHealthCheck("/health");
 

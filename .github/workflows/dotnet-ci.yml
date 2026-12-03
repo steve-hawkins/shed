@@ -31,14 +31,14 @@ jobs:
           global-json-file: global.json
 
       - name: Restore solution dependencies
-        run: dotnet restore Shed.slnx
+        run: dotnet restore shed.slnx
 
       - name: Build solution (Release)
-        run: dotnet build Shed.slnx --configuration Release --no-restore
+        run: dotnet build shed.slnx --configuration Release --no-restore
 
       - name: Run unit and architecture tests
         run: >-
-          dotnet test Shed.slnx
+          dotnet test shed.slnx
           --configuration Release
           --no-build
           --verbosity normal
@@ -74,7 +74,7 @@ jobs:
         run: dotnet tool restore
 
       - name: Restore solution dependencies
-        run: dotnet restore Shed.slnx
+        run: dotnet restore shed.slnx
 
       - name: Run Stryker.NET mutation testing (advisory)
         run: dotnet stryker --skip-version-check --output StrykerOutput

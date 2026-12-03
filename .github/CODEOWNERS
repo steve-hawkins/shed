@@ -8,18 +8,21 @@
 /.semgrep.yml @steve-hawkins
 /stryker-config.json @steve-hawkins
 /AGENTS.md @steve-hawkins
-/docs/FACTORY_ARCHITECTURE.md @steve-hawkins
+/docs/factory-architecture.md @steve-hawkins
 
 # Observability & FinOps gateway configuration
 /infra/factory-observability/ @steve-hawkins
 
 # .NET 10 / Cloud Carbon & Compute Telemetry Auditor solution
-/src/Domain/ @steve-hawkins
-/src/Application/ @steve-hawkins
-/src/Infrastructure/ @steve-hawkins
-/src/Api/ @steve-hawkins
-/src/Worker/ @steve-hawkins
-/src/AppHost/ @steve-hawkins
-/tests/Architecture.Tests/ @steve-hawkins
-/tests/Domain.UnitTests/ @steve-hawkins
-/tests/Integration.Tests/ @steve-hawkins
+/src/domain/ @steve-hawkins
+/src/application/ @steve-hawkins
+/src/infrastructure/ @steve-hawkins
+/src/api/ @steve-hawkins
+/src/worker/ @steve-hawkins
+/src/app-host/ @steve-hawkins
+/src/service-defaults/ @steve-hawkins
+/src/web/ @steve-hawkins
+/tests/architecture-tests/ @steve-hawkins
+/tests/domain-unit-tests/ @steve-hawkins
+/tests/integration-tests/ @steve-hawkins
+/tests/web-tests/ @steve-hawkins

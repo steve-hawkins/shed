@@ -1,0 +1,251 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://steve-hawkins.github.io/shed/schemas/pr-dossier-narrative-v1.json",
+  "title": "Shed PR Dossier Narrative",
+  "description": "Structured, evidence-backed PR walkthrough authored by the Shed documenter agent. Strictly excludes Critic verdicts and Change Risk overrides to preserve separation of duties.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "head_sha",
+    "generated_at",
+    "author_agent",
+    "executive_summary",
+    "walkthrough_groups"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "head_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-fA-F]{7,40}$",
+      "description": "Git commit SHA (short or full 40-hex) that this narrative describes."
+    },
+    "generated_at": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 64,
+      "description": "ISO-8601 UTC timestamp when the narrative was generated."
+    },
+    "author_agent": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Agent identifier that authored this narrative (e.g., 'documenter')."
+    },
+    "model": {
+      "type": "string",
+      "maxLength": 128,
+      "description": "Optional model identifier used to author this narrative."
+    },
+    "executive_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["headline", "problem", "approach"],
+      "properties": {
+        "headline": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 240
+        },
+        "problem": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 2000
+        },
+        "approach": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 2500
+        },
+        "breaking_changes": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "follow_ups": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        }
+      }
+    },
+    "issue_traceability": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "issue_number": {
+          "type": ["integer", "null"],
+          "minimum": 1
+        },
+        "issue_title": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "issue_url": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "acceptance_criteria": {
+          "type": "array",
+          "maxItems": 30,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["criterion", "status"],
+            "properties": {
+              "criterion": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              "status": {
+                "type": "string",
+                "enum": ["met", "partial", "unverified", "not-applicable"]
+              },
+              "evidence_files": {
+                "type": "array",
+                "maxItems": 30,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                }
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 600
+              }
+            }
+          }
+        }
+      }
+    },
+    "walkthrough_groups": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 24,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "layer", "summary", "scrutinize", "files"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 160
+          },
+          "layer": {
+            "type": "string",
+            "enum": [
+              "domain",
+              "application",
+              "infrastructure",
+              "edge",
+              "worker",
+              "platform",
+              "tests",
+              "control-plane",
+              "observability",
+              "supply-chain",
+              "docs",
+              "other"
+            ]
+          },
+          "risk_focus": {
+            "type": "string",
+            "enum": ["low", "medium", "high", "critical"]
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 2000
+          },
+          "scrutinize": {
+            "type": "array",
+            "maxItems": 12,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            }
+          },
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["path", "role"],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                },
+                "role": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400
+                },
+                "anchor_hint": {
+                  "type": "string",
+                  "maxLength": 120
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "diagrams": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "mermaid"],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 160
+          },
+          "caption": {
+            "type": "string",
+            "maxLength": 400
+          },
+          "mermaid": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 4000
+          }
+        }
+      }
+    },
+    "reviewer_notes": {
+      "type": "array",
+      "maxItems": 15,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 500
+      }
+    }
+  }
+}

@@ -54,7 +54,7 @@ while [ $# -gt 0 ]; do
       shift 1
       ;;
     -h|--help)
-      echo "Usage: $0 --prompt <text> [--stage builder|critic|planner] [--issue <id>] [--lane feature|bugfix|chore] [--attempt <n>] [--model <id>] [--agent <name>] [--quiet]"
+      echo "Usage: $0 --prompt <text> [--stage builder|critic|planner|documenter] [--issue <id>] [--lane feature|bugfix|chore] [--attempt <n>] [--model <id>] [--agent <name>] [--quiet]"
       exit 0
       ;;
     *)

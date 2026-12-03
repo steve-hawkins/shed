@@ -13,8 +13,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\ServiceDefaults\Shed.ServiceDefaults.csproj" />
-    <ProjectReference Include="..\..\src\Web\Shed.Web.csproj" />
+    <ProjectReference Include="..\..\src\service-defaults\Shed.ServiceDefaults.csproj" />
+    <ProjectReference Include="..\..\src\web\Shed.Web.csproj" />
   </ItemGroup>
 
   <ItemGroup>

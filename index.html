@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-C89Fr0FLVahn/OHS9HunB0csHA/RwrQMQN7nmYBUUlw=&#x27;; style-src &#x27;unsafe-inline&#x27;; img-src &#x27;self&#x27; data:; font-src &#x27;self&#x27;; connect-src &#x27;none&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+  <title>Shed PR Review Hub — steve-hawkins/shed</title>
+  <style>:root {
+  --bg-canvas: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f1f5f9;
+  --border-default: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --accent-primary: #059669;
+  --accent-primary-soft: #ecfdf5;
+  --accent-link: #047857;
+  --tier-low-fg: #065f46;
+  --tier-low-bg: #d1fae5;
+  --tier-med-fg: #92400e;
+  --tier-med-bg: #fef3c7;
+  --tier-high-fg: #9a3412;
+  --tier-high-bg: #ffedd5;
+  --tier-crit-fg: #991b1b;
+  --tier-crit-bg: #fee2e2;
+  --info-fg: #1e40af;
+  --info-bg: #dbeafe;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+  --radius: 10px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg-canvas: #0b1120;
+    --bg-surface: #111827;
+    --bg-subtle: #1e293b;
+    --border-default: #334155;
+    --border-strong: #475569;
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --accent-primary: #10b981;
+    --accent-primary-soft: #064e3b;
+    --accent-link: #34d399;
+    --tier-low-fg: #6ee7b7;
+    --tier-low-bg: #064e3b;
+    --tier-med-fg: #fcd34d;
+    --tier-med-bg: #451a03;
+    --tier-high-fg: #fdba74;
+    --tier-high-bg: #431407;
+    --tier-crit-fg: #fca5a5;
+    --tier-crit-bg: #450a0a;
+    --info-fg: #93c5fd;
+    --info-bg: #172554;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.4);
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg-canvas: #0b1120;
+  --bg-surface: #111827;
+  --bg-subtle: #1e293b;
+  --border-default: #334155;
+  --border-strong: #475569;
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --accent-primary: #10b981;
+  --accent-primary-soft: #064e3b;
+  --accent-link: #34d399;
+  --tier-low-fg: #6ee7b7;
+  --tier-low-bg: #064e3b;
+  --tier-med-fg: #fcd34d;
+  --tier-med-bg: #451a03;
+  --tier-high-fg: #fdba74;
+  --tier-high-bg: #431407;
+  --tier-crit-fg: #fca5a5;
+  --tier-crit-bg: #450a0a;
+  --info-fg: #93c5fd;
+  --info-bg: #172554;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.4);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  line-height: 1.55;
+  font-size: 14.5px;
+}
+a { color: var(--accent-link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code, .mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-variant-numeric: tabular-nums;
+}
+code {
+  background: var(--bg-subtle);
+  padding: 0.12rem 0.35rem;
+  border-radius: 5px;
+  font-size: 0.88em;
+}
+.container { max-width: 1220px; margin: 0 auto; padding: 1.25rem 1.25rem 3rem; }
+.topbar {
+  position: sticky; top: 0; z-index: 40;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-default);
+  box-shadow: var(--shadow-sm);
+}
+.topbar-inner {
+  max-width: 1220px; margin: 0 auto; padding: 0.65rem 1.25rem;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 0.55rem; font-weight: 700; color: var(--text-primary); }
+.brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent-primary); display: inline-block; }
+.progress-wrap { display: flex; align-items: center; gap: 0.75rem; flex: 1; justify-content: center; min-width: 240px; }
+.progress-track { width: 170px; height: 8px; background: var(--bg-subtle); border-radius: 99px; overflow: hidden; border: 1px solid var(--border-default); }
+.progress-fill { height: 100%; width: 0%; background: var(--accent-primary); transition: width 0.2s ease; }
+.progress-label { font-size: 0.82rem; color: var(--text-secondary); white-space: nowrap; }
+.nav-actions { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.btn {
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  padding: 0.38rem 0.75rem; border-radius: 7px; font-size: 0.82rem; font-weight: 600;
+  border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--text-primary);
+  cursor: pointer;
+}
+.btn:hover { background: var(--bg-subtle); text-decoration: none; }
+.btn-primary { background: var(--accent-primary); border-color: var(--accent-primary); color: #ffffff; }
+.btn-primary:hover { filter: brightness(0.95); }
+
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius);
+  padding: 1.15rem 1.25rem;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 1.1rem;
+}
+.card-title { margin: 0 0 0.65rem; font-size: 1.05rem; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
+.section-heading { margin: 1.6rem 0 0.75rem; font-size: 1.2rem; font-weight: 750; letter-spacing: -0.01em; display: flex; align-items: center; gap: 0.6rem; }
+.muted { color: var(--text-secondary); }
+.small { font-size: 0.84rem; }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 0.3rem;
+  padding: 0.18rem 0.55rem; border-radius: 999px; font-size: 0.76rem; font-weight: 700;
+  letter-spacing: 0.01em; white-space: nowrap;
+}
+.badge-low, .badge-pass, .badge-met, .badge-success { background: var(--tier-low-bg); color: var(--tier-low-fg); }
+.badge-medium, .badge-partial, .badge-stale, .badge-warn { background: var(--tier-med-bg); color: var(--tier-med-fg); }
+.badge-high { background: var(--tier-high-bg); color: var(--tier-high-fg); }
+.badge-critical, .badge-fail, .badge-failure { background: var(--tier-crit-bg); color: var(--tier-crit-fg); }
+.badge-info, .badge-pending, .badge-neutral, .badge-unverified { background: var(--info-bg); color: var(--info-fg); }
+.badge-subtle, .badge-not-applicable { background: var(--bg-subtle); color: var(--text-secondary); }
+
+.banner {
+  border-radius: var(--radius); padding: 0.85rem 1.05rem; margin-bottom: 1rem;
+  border: 1px solid; font-size: 0.9rem;
+}
+.banner-warn { background: var(--tier-med-bg); color: var(--tier-med-fg); border-color: #f59e0b; }
+.banner-info { background: var(--info-bg); color: var(--info-fg); border-color: #3b82f6; }
+.banner-error { background: var(--tier-crit-bg); color: var(--tier-crit-fg); border-color: #ef4444; }
+
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; }
+@media (max-width: 960px) {
+  .grid-2 { grid-template-columns: 1fr; }
+  .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .grid-4 { grid-template-columns: 1fr; }
+}
+
+.metric-box {
+  background: var(--bg-subtle); border: 1px solid var(--border-default); border-radius: 8px; padding: 0.75rem 0.9rem;
+}
+.metric-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-secondary); font-weight: 700; }
+.metric-val { font-size: 1.35rem; font-weight: 750; margin-top: 0.15rem; }
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+th, td { text-align: left; padding: 0.55rem 0.65rem; border-bottom: 1px solid var(--border-default); vertical-align: top; }
+th { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-secondary); background: var(--bg-subtle); }
+
+.toolbar { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; margin-bottom: 0.9rem; }
+.search-input {
+  flex: 1; min-width: 210px; padding: 0.45rem 0.7rem; border-radius: 7px;
+  border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--text-primary);
+  font-size: 0.88rem;
+}
+.chip {
+  padding: 0.3rem 0.65rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+  border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--text-secondary);
+  cursor: pointer;
+}
+.chip.active { background: var(--accent-primary-soft); color: var(--accent-link); border-color: var(--accent-primary); }
+
+.walkthrough-card { border-left: 4px solid var(--accent-primary); }
+.walkthrough-card.risk-medium { border-left-color: #f59e0b; }
+.walkthrough-card.risk-high { border-left-color: #f97316; }
+.walkthrough-card.risk-critical { border-left-color: #ef4444; }
+.walkthrough-card.is-reviewed { opacity: 0.76; }
+
+.scrutinize-box {
+  background: var(--bg-subtle); border-left: 3px solid #f59e0b; padding: 0.65rem 0.9rem;
+  border-radius: 0 7px 7px 0; margin: 0.65rem 0 0.8rem;
+}
+.scrutinize-box ul { margin: 0.35rem 0 0; padding-left: 1.2rem; }
+.file-row {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem;
+  padding: 0.55rem 0.65rem; border-top: 1px solid var(--border-default);
+}
+.file-row.is-reviewed { background: var(--accent-primary-soft); }
+.file-left { display: flex; align-items: flex-start; gap: 0.55rem; min-width: 0; flex: 1; }
+.file-path { word-break: break-all; font-weight: 600; font-size: 0.86rem; }
+.file-role { color: var(--text-secondary); font-size: 0.82rem; margin-top: 0.15rem; }
+.file-right { display: flex; align-items: center; gap: 0.5rem; flex-shrink: 0; }
+.stat-add { color: #10b981; font-weight: 600; }
+.stat-del { color: #ef4444; font-weight: 600; }
+
+.pillar-bar-row { display: grid; grid-template-columns: 165px 1fr 74px; align-items: center; gap: 0.65rem; margin-bottom: 0.55rem; }
+.pillar-bar-track { height: 10px; background: var(--bg-subtle); border-radius: 99px; overflow: hidden; }
+.pillar-bar-fill { height: 100%; border-radius: 99px; }
+
+details { border: 1px solid var(--border-default); border-radius: 8px; padding: 0.55rem 0.8rem; margin-bottom: 0.55rem; background: var(--bg-surface); }
+summary { cursor: pointer; font-weight: 650; list-style-position: outside; }
+.shed-svg { width: 100%; height: auto; display: block; }
+.gauge-svg { max-width: 260px; margin: 0 auto; }
+.radar-svg { max-width: 440px; margin: 0 auto; }
+
+.mermaid-card pre {
+  margin: 0; padding: 0.85rem; background: var(--bg-subtle); border-radius: 7px;
+  overflow-x: auto; font-size: 0.82rem; line-height: 1.45; border: 1px solid var(--border-default);
+}
+.mermaid-rendered svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+
+.finding-card {
+  border-radius: 8px; padding: 0.7rem 0.9rem; margin-bottom: 0.55rem;
+  border: 1px solid var(--border-default); background: var(--bg-subtle);
+}
+.finding-blocking { border-left: 4px solid #ef4444; background: var(--tier-crit-bg); }
+.finding-note { border-left: 4px solid #3b82f6; }
+
+.hidden { display: none !important; }
+footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--border-default); font-size: 0.8rem; color: var(--text-muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; }
+
+@media print {
+  :root {
+    --bg-canvas: #ffffff !important; --bg-surface: #ffffff !important; --bg-subtle: #f8fafc !important;
+    --text-primary: #0f172a !important; --text-secondary: #334155 !important;
+  }
+  .topbar, .toolbar, .no-print { display: none !important; }
+  .card { break-inside: avoid; box-shadow: none; }
+}</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Shed PR Review Hub</span>
+        <span class="badge badge-subtle mono">steve-hawkins/shed</span>
+      </div>
+      <div class="nav-actions">
+        <a class="btn btn-primary" href="index.html">Open PRs (0)</a>
+        <a class="btn" href="changelog/index.html">Merged Changelog (1)</a>
+        <button type="button" id="theme-toggle" class="btn">☾ Dark Mode</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="grid-4" style="margin-bottom:1.1rem">
+      <div class="card" style="margin:0"><div class="metric-label">Active Open PRs</div><div class="metric-val mono">0</div></div>
+      <div class="card" style="margin:0"><div class="metric-label">High / Critical Open</div><div class="metric-val mono">0</div></div>
+      <div class="card" style="margin:0"><div class="metric-label">Archived Merged PRs</div><div class="metric-val mono">1</div></div>
+      <div class="card" style="margin:0"><div class="metric-label">Last Published</div><div class="metric-val mono" style="font-size:0.95rem">2026-12-03 20:13</div></div>
+    </div>
+
+    <h1 class="section-heading">Active Open Pull Requests</h1>
+    <div class="toolbar">
+      <input type="search" id="hub-search" class="search-input" placeholder="Search open PRs by number, title, author, or area..." aria-label="Search open pull requests">
+      <button type="button" class="chip tier-chip active" data-tier="all">All Tiers</button>
+      <button type="button" class="chip tier-chip" data-tier="low">Low</button>
+      <button type="button" class="chip tier-chip" data-tier="medium">Medium</button>
+      <button type="button" class="chip tier-chip" data-tier="high">High</button>
+      <button type="button" class="chip tier-chip" data-tier="critical">Critical</button>
+    </div>
+
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>PR</th><th>Title &amp; Summary</th><th>Change Risk</th><th>Narrative</th><th>Critic</th><th>Updated (UTC)</th></tr></thead>
+          <tbody id="filterable-tbody">
+            <tr><td colspan="6" class="muted">No active open PR dossiers right now.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div id="empty-state" class="muted small hidden" style="padding:0.75rem 0 0">No open PRs match the current filter.</div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem">
+      <h2 class="section-heading">Recently Merged PR Dossiers</h2>
+      <a class="btn" href="changelog/index.html">Browse Full Changelog (1) →</a>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>PR</th><th>Title &amp; Summary</th><th>Final Risk</th><th>Narrative</th><th>Critic</th><th>Merged (UTC)</th></tr></thead>
+          <tbody>
+            <tr class="pr-row" data-tier="critical" data-areas="control plane &amp; governance|solution &amp; supply chain|api &amp; web surface|orchestration &amp; service defaults|factory observability &amp; finops|tests &amp; verification|documentation" data-search="#11 Change score and documenter  steve-hawkins Critical Control Plane &amp; Governance Solution &amp; Supply Chain API &amp; Web Surface Orchestration &amp; Service Defaults Factory Observability &amp; FinOps Tests &amp; Verification Documentation"><td class="mono"><strong>#11</strong></td><td><div><a href="changelog/pr-11/index.html" style="font-weight:700">Change score and documenter</a></div><div class="small muted" style="margin-top:0.2rem"><span class="badge badge-subtle">Control Plane &amp; Governance</span> <span class="badge badge-subtle">Solution &amp; Supply Chain</span> <span class="badge badge-subtle">API &amp; Web Surface</span> <span class="badge badge-subtle">Orchestration &amp; Service Defaults</span> Author: <code>steve-hawkins</code> · <a href="https://github.com/steve-hawkins/shed/pull/11" target="_blank" rel="noopener noreferrer" class="small">GitHub PR →</a></div></td><td class="mono"><strong>89</strong>/100 <span class="badge badge-critical">Critical</span></td><td><span class="badge badge-subtle">Deterministic</span></td><td><span class="badge badge-pending">PENDING</span></td><td class="mono small muted">2026-12-03 20:13</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <footer>
+      <span>Shed AI Software Factory · Hosted on orphan <code>gh-pages</code> branch (<code>main</code> stays 100% clean)</span>
+      <span class="mono">Updated 2026-12-03T20:13:56Z</span>
+    </footer>
+  </main>
+  <script>(function() {
+  const THEME_KEY = "shed:theme";
+  function safeGet(k) { try { return window.localStorage.getItem(k); } catch (_e) { return null; } }
+  function safeSet(k, v) { try { window.localStorage.setItem(k, v); } catch (_e) {} }
+  function currentTheme() {
+    const t = document.documentElement.getAttribute("data-theme");
+    if (t === "dark" || t === "light") return t;
+    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    const btn = document.getElementById("theme-toggle");
+    if (btn) btn.textContent = theme === "dark" ? "☀ Light Mode" : "☾ Dark Mode";
+  }
+  const saved = safeGet(THEME_KEY);
+  if (saved === "dark" || saved === "light") document.documentElement.setAttribute("data-theme", saved);
+
+  document.addEventListener("DOMContentLoaded", () => {
+    applyTheme(currentTheme());
+    const btn = document.getElementById("theme-toggle");
+    if (btn) {
+      btn.addEventListener("click", () => {
+        const next = currentTheme() === "dark" ? "light" : "dark";
+        safeSet(THEME_KEY, next);
+        applyTheme(next);
+      });
+    }
+
+    const searchInput = document.getElementById("hub-search");
+    const areaSelect = document.getElementById("area-filter");
+    const chips = Array.from(document.querySelectorAll(".tier-chip"));
+    const rows = Array.from(document.querySelectorAll("#filterable-tbody .pr-row"));
+    const emptyEl = document.getElementById("empty-state");
+    let activeTier = "all";
+
+    function filterRows() {
+      const q = (searchInput ? searchInput.value : "").trim().toLowerCase();
+      const area = (areaSelect ? areaSelect.value : "all").toLowerCase();
+      let shown = 0;
+      rows.forEach((row) => {
+        const tier = (row.getAttribute("data-tier") || "").toLowerCase();
+        const areas = (row.getAttribute("data-areas") || "").toLowerCase();
+        const blob = (row.getAttribute("data-search") || "").toLowerCase();
+        const okTier = activeTier === "all" || tier === activeTier;
+        const okArea = area === "all" || areas.includes(area);
+        const okQ = !q || blob.includes(q);
+        const show = okTier && okArea && okQ;
+        row.classList.toggle("hidden", !show);
+        if (show) shown += 1;
+      });
+      if (emptyEl) emptyEl.classList.toggle("hidden", shown > 0);
+    }
+
+    if (searchInput) searchInput.addEventListener("input", filterRows);
+    if (areaSelect) areaSelect.addEventListener("change", filterRows);
+    chips.forEach((chip) => {
+      chip.addEventListener("click", () => {
+        chips.forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        activeTier = (chip.getAttribute("data-tier") || "all").toLowerCase();
+        filterRows();
+      });
+    });
+  });
+})();</script>
+</body>
+</html>

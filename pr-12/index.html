@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-3uie9z2Sy07mXpSsJ+UDvyoSjD0KvEB78GMOkBEZA/k=&#x27;; style-src &#x27;unsafe-inline&#x27;; img-src &#x27;self&#x27; data:; font-src &#x27;self&#x27;; connect-src &#x27;none&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+  <title>Shed PR Dossier — PR #12: Bump otel/opentelemetry-collector-contrib from 0.165.0 to 0.166.0 in /infra/factory-observability</title>
+  <style>:root {
+  --bg-canvas: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f1f5f9;
+  --border-default: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --accent-primary: #059669;
+  --accent-primary-soft: #ecfdf5;
+  --accent-link: #047857;
+  --tier-low-fg: #065f46;
+  --tier-low-bg: #d1fae5;
+  --tier-med-fg: #92400e;
+  --tier-med-bg: #fef3c7;
+  --tier-high-fg: #9a3412;
+  --tier-high-bg: #ffedd5;
+  --tier-crit-fg: #991b1b;
+  --tier-crit-bg: #fee2e2;
+  --info-fg: #1e40af;
+  --info-bg: #dbeafe;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+  --radius: 10px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg-canvas: #0b1120;
+    --bg-surface: #111827;
+    --bg-subtle: #1e293b;
+    --border-default: #334155;
+    --border-strong: #475569;
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --accent-primary: #10b981;
+    --accent-primary-soft: #064e3b;
+    --accent-link: #34d399;
+    --tier-low-fg: #6ee7b7;
+    --tier-low-bg: #064e3b;
+    --tier-med-fg: #fcd34d;
+    --tier-med-bg: #451a03;
+    --tier-high-fg: #fdba74;
+    --tier-high-bg: #431407;
+    --tier-crit-fg: #fca5a5;
+    --tier-crit-bg: #450a0a;
+    --info-fg: #93c5fd;
+    --info-bg: #172554;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.4);
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg-canvas: #0b1120;
+  --bg-surface: #111827;
+  --bg-subtle: #1e293b;
+  --border-default: #334155;
+  --border-strong: #475569;
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --accent-primary: #10b981;
+  --accent-primary-soft: #064e3b;
+  --accent-link: #34d399;
+  --tier-low-fg: #6ee7b7;
+  --tier-low-bg: #064e3b;
+  --tier-med-fg: #fcd34d;
+  --tier-med-bg: #451a03;
+  --tier-high-fg: #fdba74;
+  --tier-high-bg: #431407;
+  --tier-crit-fg: #fca5a5;
+  --tier-crit-bg: #450a0a;
+  --info-fg: #93c5fd;
+  --info-bg: #172554;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.4);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  line-height: 1.55;
+  font-size: 14.5px;
+}
+a { color: var(--accent-link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code, .mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-variant-numeric: tabular-nums;
+}
+code {
+  background: var(--bg-subtle);
+  padding: 0.12rem 0.35rem;
+  border-radius: 5px;
+  font-size: 0.88em;
+}
+.container { max-width: 1220px; margin: 0 auto; padding: 1.25rem 1.25rem 3rem; }
+.topbar {
+  position: sticky; top: 0; z-index: 40;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-default);
+  box-shadow: var(--shadow-sm);
+}
+.topbar-inner {
+  max-width: 1220px; margin: 0 auto; padding: 0.65rem 1.25rem;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 0.55rem; font-weight: 700; color: var(--text-primary); }
+.brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent-primary); display: inline-block; }
+.progress-wrap { display: flex; align-items: center; gap: 0.75rem; flex: 1; justify-content: center; min-width: 240px; }
+.progress-track { width: 170px; height: 8px; background: var(--bg-subtle); border-radius: 99px; overflow: hidden; border: 1px solid var(--border-default); }
+.progress-fill { height: 100%; width: 0%; background: var(--accent-primary); transition: width 0.2s ease; }
+.progress-label { font-size: 0.82rem; color: var(--text-secondary); white-space: nowrap; }
+.nav-actions { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.btn {
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  padding: 0.38rem 0.75rem; border-radius: 7px; font-size: 0.82rem; font-weight: 600;
+  border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--text-primary);
+  cursor: pointer;
+}
+.btn:hover { background: var(--bg-subtle); text-decoration: none; }
+.btn-primary { background: var(--accent-primary); border-color: var(--accent-primary); color: #ffffff; }
+.btn-primary:hover { filter: brightness(0.95); }
+
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius);
+  padding: 1.15rem 1.25rem;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 1.1rem;
+}
+.card-title { margin: 0 0 0.65rem; font-size: 1.05rem; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
+.section-heading { margin: 1.6rem 0 0.75rem; font-size: 1.2rem; font-weight: 750; letter-spacing: -0.01em; display: flex; align-items: center; gap: 0.6rem; }
+.muted { color: var(--text-secondary); }
+.small { font-size: 0.84rem; }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 0.3rem;
+  padding: 0.18rem 0.55rem; border-radius: 999px; font-size: 0.76rem; font-weight: 700;
+  letter-spacing: 0.01em; white-space: nowrap;
+}
+.badge-low, .badge-pass, .badge-met, .badge-success { background: var(--tier-low-bg); color: var(--tier-low-fg); }
+.badge-medium, .badge-partial, .badge-stale, .badge-warn { background: var(--tier-med-bg); color: var(--tier-med-fg); }
+.badge-high { background: var(--tier-high-bg); color: var(--tier-high-fg); }
+.badge-critical, .badge-fail, .badge-failure { background: var(--tier-crit-bg); color: var(--tier-crit-fg); }
+.badge-info, .badge-pending, .badge-neutral, .badge-unverified { background: var(--info-bg); color: var(--info-fg); }
+.badge-subtle, .badge-not-applicable { background: var(--bg-subtle); color: var(--text-secondary); }
+
+.banner {
+  border-radius: var(--radius); padding: 0.85rem 1.05rem; margin-bottom: 1rem;
+  border: 1px solid; font-size: 0.9rem;
+}
+.banner-warn { background: var(--tier-med-bg); color: var(--tier-med-fg); border-color: #f59e0b; }
+.banner-info { background: var(--info-bg); color: var(--info-fg); border-color: #3b82f6; }
+.banner-error { background: var(--tier-crit-bg); color: var(--tier-crit-fg); border-color: #ef4444; }
+
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; }
+@media (max-width: 960px) {
+  .grid-2 { grid-template-columns: 1fr; }
+  .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .grid-4 { grid-template-columns: 1fr; }
+}
+
+.metric-box {
+  background: var(--bg-subtle); border: 1px solid var(--border-default); border-radius: 8px; padding: 0.75rem 0.9rem;
+}
+.metric-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-secondary); font-weight: 700; }
+.metric-val { font-size: 1.35rem; font-weight: 750; margin-top: 0.15rem; }
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+th, td { text-align: left; padding: 0.55rem 0.65rem; border-bottom: 1px solid var(--border-default); vertical-align: top; }
+th { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-secondary); background: var(--bg-subtle); }
+
+.toolbar { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; margin-bottom: 0.9rem; }
+.search-input {
+  flex: 1; min-width: 210px; padding: 0.45rem 0.7rem; border-radius: 7px;
+  border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--text-primary);
+  font-size: 0.88rem;
+}
+.chip {
+  padding: 0.3rem 0.65rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+  border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--text-secondary);
+  cursor: pointer;
+}
+.chip.active { background: var(--accent-primary-soft); color: var(--accent-link); border-color: var(--accent-primary); }
+
+.walkthrough-card { border-left: 4px solid var(--accent-primary); }
+.walkthrough-card.risk-medium { border-left-color: #f59e0b; }
+.walkthrough-card.risk-high { border-left-color: #f97316; }
+.walkthrough-card.risk-critical { border-left-color: #ef4444; }
+.walkthrough-card.is-reviewed { opacity: 0.76; }
+
+.scrutinize-box {
+  background: var(--bg-subtle); border-left: 3px solid #f59e0b; padding: 0.65rem 0.9rem;
+  border-radius: 0 7px 7px 0; margin: 0.65rem 0 0.8rem;
+}
+.scrutinize-box ul { margin: 0.35rem 0 0; padding-left: 1.2rem; }
+.file-row {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem;
+  padding: 0.55rem 0.65rem; border-top: 1px solid var(--border-default);
+}
+.file-row.is-reviewed { background: var(--accent-primary-soft); }
+.file-left { display: flex; align-items: flex-start; gap: 0.55rem; min-width: 0; flex: 1; }
+.file-path { word-break: break-all; font-weight: 600; font-size: 0.86rem; }
+.file-role { color: var(--text-secondary); font-size: 0.82rem; margin-top: 0.15rem; }
+.file-right { display: flex; align-items: center; gap: 0.5rem; flex-shrink: 0; }
+.stat-add { color: #10b981; font-weight: 600; }
+.stat-del { color: #ef4444; font-weight: 600; }
+
+.pillar-bar-row { display: grid; grid-template-columns: 165px 1fr 74px; align-items: center; gap: 0.65rem; margin-bottom: 0.55rem; }
+.pillar-bar-track { height: 10px; background: var(--bg-subtle); border-radius: 99px; overflow: hidden; }
+.pillar-bar-fill { height: 100%; border-radius: 99px; }
+
+details { border: 1px solid var(--border-default); border-radius: 8px; padding: 0.55rem 0.8rem; margin-bottom: 0.55rem; background: var(--bg-surface); }
+summary { cursor: pointer; font-weight: 650; list-style-position: outside; }
+.shed-svg { width: 100%; height: auto; display: block; }
+.gauge-svg { max-width: 260px; margin: 0 auto; }
+.radar-svg { max-width: 440px; margin: 0 auto; }
+
+.mermaid-card pre {
+  margin: 0; padding: 0.85rem; background: var(--bg-subtle); border-radius: 7px;
+  overflow-x: auto; font-size: 0.82rem; line-height: 1.45; border: 1px solid var(--border-default);
+}
+.mermaid-rendered svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+
+.finding-card {
+  border-radius: 8px; padding: 0.7rem 0.9rem; margin-bottom: 0.55rem;
+  border: 1px solid var(--border-default); background: var(--bg-subtle);
+}
+.finding-blocking { border-left: 4px solid #ef4444; background: var(--tier-crit-bg); }
+.finding-note { border-left: 4px solid #3b82f6; }
+
+.hidden { display: none !important; }
+footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--border-default); font-size: 0.8rem; color: var(--text-muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; }
+
+@media print {
+  :root {
+    --bg-canvas: #ffffff !important; --bg-surface: #ffffff !important; --bg-subtle: #f8fafc !important;
+    --text-primary: #0f172a !important; --text-secondary: #334155 !important;
+  }
+  .topbar, .toolbar, .no-print { display: none !important; }
+  .card { break-inside: avoid; box-shadow: none; }
+}</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Shed PR Dossier</span>
+        <span class="badge badge-subtle mono">PR #12</span>
+      </div>
+      <div class="progress-wrap" aria-live="polite">
+        <div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div>
+        <span id="progress-label" class="progress-label mono">0 / 1 files reviewed</span>
+      </div>
+      <div class="nav-actions">
+        <a class="btn no-print" href="../index.html">← PR Hub</a>
+        <a class="btn no-print" href="https://github.com/steve-hawkins/shed/pull/12" target="_blank" rel="noopener noreferrer">Open PR on GitHub →</a>
+        <button type="button" id="theme-toggle" class="btn no-print">☾ Dark Mode</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card" aria-labelledby="dossier-title">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap">
+        <div>
+          <h1 id="dossier-title" style="margin:0 0 0.35rem;font-size:1.4rem;line-height:1.25">Bump otel/opentelemetry-collector-contrib from 0.165.0 to 0.166.0 in /infra/factory-observability</h1>
+          <div class="small muted">
+            Repo: <code>steve-hawkins/shed</code> · <code>main</code> ← <code>dependabot/docker_compose/infra/factory-observability/otel/opentelemetry-collector-contrib-0.166.0</code> · Head SHA: <code>5aade628c88d</code>
+             · Author: <code>dependabot[bot]</code>
+          </div>
+        </div>
+        <div style="display:flex;gap:0.45rem;align-items:center;flex-wrap:wrap">
+          <span class="badge badge-high mono">Risk 55/100 (High)</span>
+          <span class="badge badge-pending">Critic: PENDING</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="banner banner-info"><strong>Deterministic-Only Mode:</strong> Rendering live Change Risk, 6-pillar Well-Architected signals, architecture impact maps, CI gates, and file inventory. Run <code>/pr-dossier</code> or invoke the <code>documenter</code> agent to enrich this dossier with an executive walkthrough and issue traceability.</div>
+    
+    
+    
+
+    <h2 class="section-heading" id="walkthrough">Guided Review Walkthrough</h2>
+    <div class="toolbar no-print">
+      <input type="search" id="file-search" class="search-input" placeholder="Filter by file path, role, or walkthrough group..." aria-label="Filter walkthrough files">
+      <button type="button" class="chip filter-chip active" data-filter="all">All</button><button type="button" class="chip filter-chip" data-filter="unreviewed">Unreviewed</button><button type="button" class="chip filter-chip" data-filter="high-signal">High-Signal</button><button type="button" class="chip filter-chip" data-filter="layer:observability">observability</button>
+      <button type="button" id="reset-progress" class="btn">Reset Progress</button>
+    </div>
+    
+    <div id="walkthrough-list">
+      <article class="card walkthrough-card risk-low" data-layer="observability" data-risk="low" data-search-text="Factory Observability &amp; FinOps observability Deterministic grouping of 1 changed file(s) in Factory Observability &amp; FinOps."><div class="card-title"><span><span class="badge badge-subtle mono">Step 1</span> Factory Observability &amp; FinOps</span><span style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap"><span class="badge badge-subtle mono">observability</span><span class="badge badge-low">Low</span><label class="small no-print" style="display:inline-flex;align-items:center;gap:0.35rem;cursor:pointer"><input type="checkbox" class="step-check" data-group-id="auto-1-observability"> Mark Step Reviewed</label></span></div><p style="margin:0 0 0.5rem">Deterministic grouping of 1 changed file(s) in Factory Observability &amp; FinOps.</p><div class="scrutinize-box"><div class="small" style="font-weight:700">What to Scrutinize</div><ul><li>Run `/pr-dossier` or the `documenter` agent to attach an architectural walkthrough and targeted scrutiny points.</li></ul></div><div class="file-list"><div class="file-row" data-search-text="infra/factory-observability/docker-compose.yml Changed file (M) in Factory Observability &amp; FinOps "><div class="file-left"><input type="checkbox" class="file-check no-print" data-file-path="infra/factory-observability/docker-compose.yml" aria-label="Mark infra/factory-observability/docker-compose.yml reviewed"><div><div><span class="badge badge-info mono">MOD</span> <span class="file-path mono">infra/factory-observability/docker-compose.yml</span></div><div class="file-role">Changed file (M) in Factory Observability &amp; FinOps</div></div></div><div class="file-right"><span class="mono small"><span class="stat-add">+1</span> <span class="stat-del">-1</span></span><a class="btn small no-print" href="https://github.com/steve-hawkins/shed/pull/12/files#diff-04b4e9cf384d67d23f376d63f7fc6e3b0d6b0d9cb52b9b9a5635ee56a832957c" target="_blank" rel="noopener noreferrer">View diff →</a></div></div></div></article>
+    </div>
+    <div id="walkthrough-empty" class="card muted hidden">No files match the current search and filter criteria.</div>
+
+    <h2 class="section-heading" id="change-risk">Change Risk &amp; 6-Pillar Well-Architected Dashboard</h2>
+    <div class="banner banner-warn small" style="margin-bottom:0.55rem"><strong>Escalation Floor (&gt;= 55):</strong> Protected control-plane files were modified (owner review required).</div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>Composite Risk Score</span><span class="badge badge-high">High</span></div>
+        <svg viewBox="0 0 260 160" width="260" height="160" class="shed-svg gauge-svg" role="img" aria-label="Overall Change Risk score 55 out of 100, tier High"><title>Overall Change Risk score 55 out of 100, tier High</title><path d="M 38.0 120.0 A 92.0 92.0 0 0 1 222.0 120.0" fill="none" stroke="var(--border-default)" stroke-width="16" stroke-linecap="round"/><path d="M 38.0 120.0 A 92.0 92.0 0 0 1 222.0 120.0" fill="none" stroke="#f97316" stroke-width="16" stroke-linecap="round" stroke-dasharray="158.96 140.06"/><text x="130" y="96" text-anchor="middle" font-size="36" font-weight="700" fill="var(--text-primary)" class="mono">55</text><text x="130" y="116" text-anchor="middle" font-size="12" fill="var(--text-secondary)">out of 100</text><rect x="78" y="126" width="104" height="24" rx="12" fill="#f97316" fill-opacity="0.16"/><text x="130" y="142" text-anchor="middle" font-size="12" font-weight="700" fill="#f97316">HIGH</text><text x="34" y="138" text-anchor="middle" font-size="10" fill="var(--text-muted)">0</text><text x="226" y="138" text-anchor="middle" font-size="10" fill="var(--text-muted)">100</text><text x="130" y="158" text-anchor="middle" font-size="10" fill="var(--text-muted)">Raw 26 → Floor 55</text></svg>
+        <div class="grid-4" style="margin-top:0.9rem">
+          <div class="metric-box"><div class="metric-label">Size</div><div class="metric-val mono">7</div><div class="small muted mono">+1/-1</div></div>
+          <div class="metric-box"><div class="metric-label">Blast Radius</div><div class="metric-val mono">50</div><div class="small muted">Control-Plane</div></div>
+          <div class="metric-box"><div class="metric-label">WAF Composite</div><div class="metric-val mono">20</div><div class="small muted">6 pillars</div></div>
+          <div class="metric-box"><div class="metric-label">Verify Gap</div><div class="metric-val mono">+0</div><div class="small muted">penalty</div></div>
+        </div>
+        
+        <div style="margin-top:0.85rem">
+          <div class="metric-label">Recommended Actions</div>
+          <ul class="small" style="margin:0.4rem 0 0;padding-left:1.2rem"><li>Confirm explicit human repository owner authorization for control-plane changes (`AGENTS.md` §2).</li><li>Run an independent read-only `critic` audit focusing on all elevated WAF pillars below.</li></ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Well-Architected Framework Profile</span><span class="small muted">0–100 per pillar</span></div>
+        <svg viewBox="0 0 460 308" class="shed-svg radar-svg" role="img" aria-label="Well-Architected Framework 6-pillar risk radar: Reliability 5, Security 22, Performance 0, Ops Excellence 16, Cost Opt. 18, Sustainability 10"><title>Well-Architected Framework 6-pillar risk radar: Reliability 5, Security 22, Performance 0, Ops Excellence 16, Cost Opt. 18, Sustainability 10</title><polygon points="230.0,130.5 251.2,142.8 251.2,167.2 230.0,179.5 208.8,167.2 208.8,142.8" fill="none" stroke="var(--accent-primary)" stroke-width="1" opacity="0.55" stroke-dasharray="3 3"/><polygon points="230.0,106.0 272.4,130.5 272.4,179.5 230.0,204.0 187.6,179.5 187.6,130.5" fill="none" stroke="var(--border-default)" stroke-width="1" opacity="0.85"/><polygon points="230.0,81.5 293.7,118.2 293.7,191.8 230.0,228.5 166.3,191.8 166.3,118.2" fill="none" stroke="var(--border-default)" stroke-width="1" opacity="0.85"/><polygon points="230.0,57.0 314.9,106.0 314.9,204.0 230.0,253.0 145.1,204.0 145.1,106.0" fill="none" stroke="var(--border-default)" stroke-width="1" opacity="0.85"/><line x1="230.0" y1="155.0" x2="230.0" y2="57.0" stroke="var(--border-default)" stroke-width="1" opacity="0.75"/><line x1="230.0" y1="155.0" x2="314.9" y2="106.0" stroke="var(--border-default)" stroke-width="1" opacity="0.75"/><line x1="230.0" y1="155.0" x2="314.9" y2="204.0" stroke="var(--border-default)" stroke-width="1" opacity="0.75"/><line x1="230.0" y1="155.0" x2="230.0" y2="253.0" stroke="var(--border-default)" stroke-width="1" opacity="0.75"/><line x1="230.0" y1="155.0" x2="145.1" y2="204.0" stroke="var(--border-default)" stroke-width="1" opacity="0.75"/><line x1="230.0" y1="155.0" x2="145.1" y2="106.0" stroke="var(--border-default)" stroke-width="1" opacity="0.75"/><polygon points="230.0,150.1 248.7,144.2 234.2,157.4 230.0,170.7 214.7,163.8 221.5,150.1" fill="#10b981" fill-opacity="0.20" stroke="#10b981" stroke-width="2.2"/><circle cx="230.0" cy="150.1" r="4.5" fill="#10b981" stroke="var(--bg-surface)" stroke-width="1.5"/><text x="230.0" y="31.5" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--text-primary)">Reliability</text><text x="230.0" y="44.5" text-anchor="middle" font-size="10.5" fill="#10b981" class="mono">5/100</text><circle cx="248.7" cy="144.2" r="4.5" fill="#10b981" stroke="var(--bg-surface)" stroke-width="1.5"/><text x="335.2" y="94.2" text-anchor="start" font-size="11.5" font-weight="600" fill="var(--text-primary)">Security</text><text x="335.2" y="107.2" text-anchor="start" font-size="10.5" fill="#10b981" class="mono">22/100</text><circle cx="234.2" cy="157.4" r="4.5" fill="#10b981" stroke="var(--bg-surface)" stroke-width="1.5"/><text x="335.2" y="215.8" text-anchor="start" font-size="11.5" font-weight="600" fill="var(--text-primary)">Performance</text><text x="335.2" y="228.8" text-anchor="start" font-size="10.5" fill="#10b981" class="mono">0/100</text><circle cx="230.0" cy="170.7" r="4.5" fill="#10b981" stroke="var(--bg-surface)" stroke-width="1.5"/><text x="230.0" y="286.5" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--text-primary)">Ops Excellence</text><text x="230.0" y="299.5" text-anchor="middle" font-size="10.5" fill="#10b981" class="mono">16/100</text><circle cx="214.7" cy="163.8" r="4.5" fill="#10b981" stroke="var(--bg-surface)" stroke-width="1.5"/><text x="124.8" y="215.8" text-anchor="end" font-size="11.5" font-weight="600" fill="var(--text-primary)">Cost Opt.</text><text x="124.8" y="228.8" text-anchor="end" font-size="10.5" fill="#10b981" class="mono">18/100</text><circle cx="221.5" cy="150.1" r="4.5" fill="#10b981" stroke="var(--bg-surface)" stroke-width="1.5"/><text x="124.8" y="94.2" text-anchor="end" font-size="11.5" font-weight="600" fill="var(--text-primary)">Sustainability</text><text x="124.8" y="107.2" text-anchor="end" font-size="10.5" fill="#10b981" class="mono">10/100</text><text x="230.0" y="295" text-anchor="middle" font-size="10" fill="var(--text-muted)">Dashed inner ring = 25/100 elevated Critic review threshold</text></svg>
+        <div style="margin-top:0.75rem"><div class="pillar-bar-row"><div class="small" style="font-weight:600">Reliability</div><div class="pillar-bar-track"><div class="pillar-bar-fill" style="width:5%;background:#10b981"></div></div><div class="mono small" style="text-align:right"><strong>5</strong>/100</div></div><div class="pillar-bar-row"><div class="small" style="font-weight:600">Security</div><div class="pillar-bar-track"><div class="pillar-bar-fill" style="width:22%;background:#10b981"></div></div><div class="mono small" style="text-align:right"><strong>22</strong>/100</div></div><div class="pillar-bar-row"><div class="small" style="font-weight:600">Performance Efficiency</div><div class="pillar-bar-track"><div class="pillar-bar-fill" style="width:2%;background:#10b981"></div></div><div class="mono small" style="text-align:right"><strong>0</strong>/100</div></div><div class="pillar-bar-row"><div class="small" style="font-weight:600">Operational Excellence</div><div class="pillar-bar-track"><div class="pillar-bar-fill" style="width:16%;background:#10b981"></div></div><div class="mono small" style="text-align:right"><strong>16</strong>/100</div></div><div class="pillar-bar-row"><div class="small" style="font-weight:600">Cost Optimisation</div><div class="pillar-bar-track"><div class="pillar-bar-fill" style="width:18%;background:#10b981"></div></div><div class="mono small" style="text-align:right"><strong>18</strong>/100</div></div><div class="pillar-bar-row"><div class="small" style="font-weight:600">Sustainability</div><div class="pillar-bar-track"><div class="pillar-bar-fill" style="width:10%;background:#10b981"></div></div><div class="mono small" style="text-align:right"><strong>10</strong>/100</div></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Detailed Pillar Evidence &amp; Review Prompts</span>
+        <button type="button" id="toggle-all-evidence" class="btn small no-print">Expand All Evidence</button>
+      </div>
+      <details class="pillar-detail"><summary>Reliability — <span class="mono">5/100</span> <span class="badge badge-low">Low</span> <span class="badge badge-subtle">Architecture &amp; Runtime</span></summary><ul class="small" style="margin:0.55rem 0 0;padding-left:1.2rem"><li><code>rel-cross-blast-radius</code> <strong>(+5)</strong> <span class="badge badge-subtle">Architecture &amp; Runtime</span>: Elevated blast radius (Control-Plane, 50/100) increases regression exposure. — <a href="https://github.com/steve-hawkins/shed/pull/12/files#diff-04b4e9cf384d67d23f376d63f7fc6e3b0d6b0d9cb52b9b9a5635ee56a832957c" target="_blank" rel="noopener noreferrer"><code>infra/factory-observability/docker-compose.yml</code></a></li></ul><div class="small" style="margin-top:0.5rem"><strong>Review Prompts:</strong><ul style="margin:0.25rem 0 0;padding-left:1.2rem"><li>Verify idempotency, optimistic concurrency (xmin/RowVersion), and failure/retry behavior on state mutations.</li><li>Confirm CancellationToken propagation end-to-end and ensure no blocking sync-over-async or swallowed exceptions.</li><li>Check schema migrations, health checks, and timeout/circuit-breaker defaults for backward compatibility.</li></ul></div></details><details class="pillar-detail"><summary>Security — <span class="mono">22/100</span> <span class="badge badge-low">Low</span> <span class="badge badge-subtle">Governance &amp; Supply Chain</span></summary><ul class="small" style="margin:0.55rem 0 0;padding-left:1.2rem"><li><code>sec-path-control-plane</code> <strong>(+22)</strong> <span class="badge badge-subtle">Governance &amp; Supply Chain</span>: Modifies protected control-plane policies, workflows, agent contracts, observability stack, or devcontainer boundary. — <a href="https://github.com/steve-hawkins/shed/pull/12/files#diff-04b4e9cf384d67d23f376d63f7fc6e3b0d6b0d9cb52b9b9a5635ee56a832957c" target="_blank" rel="noopener noreferrer"><code>infra/factory-observability/docker-compose.yml</code></a></li></ul><div class="small" style="margin-top:0.5rem"><strong>Review Prompts:</strong><ul style="margin:0.25rem 0 0;padding-left:1.2rem"><li>Verify authentication/authorization boundaries, least-privilege workflow permissions, and zero secret leakage in logs/telemetry.</li><li>Confirm any control-plane or supply-chain edits are owner-authorized and do not weaken Semgrep, Path Guard, or egress controls.</li><li>Check input validation, security headers/CORS/HSTS, and parameterized database queries.</li></ul></div></details><details class="pillar-detail"><summary>Performance Efficiency — <span class="mono">0/100</span> <span class="badge badge-low">Low</span></summary><ul class="small" style="margin:0.55rem 0 0;padding-left:1.2rem"><li class="muted">No heuristic signals triggered for this pillar.</li></ul><div class="small" style="margin-top:0.5rem"><strong>Review Prompts:</strong><ul style="margin:0.25rem 0 0;padding-left:1.2rem"><li>Inspect EF Core queries for N+1 fetches, missing pagination, unbounded ToListAsync(), and AsNoTracking() on read paths.</li><li>Check middleware ordering, serialization allocations, and bounded concurrency/backpressure in workers.</li></ul></div></details><details class="pillar-detail"><summary>Operational Excellence — <span class="mono">16/100</span> <span class="badge badge-low">Low</span> <span class="badge badge-subtle">Operational Footprint</span></summary><ul class="small" style="margin:0.55rem 0 0;padding-left:1.2rem"><li><code>ops-path-observability</code> <strong>(+16)</strong> <span class="badge badge-subtle">Operational Footprint</span>: Modifies OpenTelemetry instrumentation, Grafana dashboards, hooks, or Aspire wiring. — <a href="https://github.com/steve-hawkins/shed/pull/12/files#diff-04b4e9cf384d67d23f376d63f7fc6e3b0d6b0d9cb52b9b9a5635ee56a832957c" target="_blank" rel="noopener noreferrer"><code>infra/factory-observability/docker-compose.yml</code></a></li></ul><div class="small" style="margin-top:0.5rem"><strong>Review Prompts:</strong><ul style="margin:0.25rem 0 0;padding-left:1.2rem"><li>Verify OpenTelemetry span/metric naming, cardinality, and preservation of service.namespace=software-factory.</li><li>Confirm CI workflows, hooks, and skills fail safely and have meaningful automated test coverage.</li></ul></div></details><details class="pillar-detail"><summary>Cost Optimisation — <span class="mono">18/100</span> <span class="badge badge-low">Low</span> <span class="badge badge-subtle">Operational Footprint</span></summary><ul class="small" style="margin:0.55rem 0 0;padding-left:1.2rem"><li><code>cost-path-finops-pricing</code> <strong>(+18)</strong> <span class="badge badge-subtle">Operational Footprint</span>: Modifies FinOps model pricing, LiteLLM routing, or telemetry export configuration. — <a href="https://github.com/steve-hawkins/shed/pull/12/files#diff-04b4e9cf384d67d23f376d63f7fc6e3b0d6b0d9cb52b9b9a5635ee56a832957c" target="_blank" rel="noopener noreferrer"><code>infra/factory-observability/docker-compose.yml</code></a></li></ul><div class="small" style="margin-top:0.5rem"><strong>Review Prompts:</strong><ul style="margin:0.25rem 0 0;padding-left:1.2rem"><li>For Domain Logic signals: verify decimal precision, currency rounding, division-by-zero guards, and time-window boundaries (&lt; vs &lt;=).</li><li>For Operational Footprint signals: check polling cadence, CI runner minutes/matrices, and AI token/telemetry volume.</li></ul></div></details><details class="pillar-detail"><summary>Sustainability — <span class="mono">10/100</span> <span class="badge badge-low">Low</span> <span class="badge badge-subtle">Operational Footprint</span></summary><ul class="small" style="margin:0.55rem 0 0;padding-left:1.2rem"><li><code>sust-path-observability-retention</code> <strong>(+10)</strong> <span class="badge badge-subtle">Operational Footprint</span>: Modifies telemetry pipelines, export intervals, or data volume. — <a href="https://github.com/steve-hawkins/shed/pull/12/files#diff-04b4e9cf384d67d23f376d63f7fc6e3b0d6b0d9cb52b9b9a5635ee56a832957c" target="_blank" rel="noopener noreferrer"><code>infra/factory-observability/docker-compose.yml</code></a></li></ul><div class="small" style="margin-top:0.5rem"><strong>Review Prompts:</strong><ul style="margin:0.25rem 0 0;padding-left:1.2rem"><li>For Domain Logic signals: verify kWh/gCO2eq unit conversions, emission factor precision, and idle-compute thresholds.</li><li>For Operational Footprint signals: avoid tight polling loops, unnecessary container bloat, or unbounded telemetry retention.</li></ul></div></details>
+    </div>
+
+    <h2 class="section-heading" id="architecture">Architecture &amp; Blast Radius</h2>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>Clean Architecture Layer Impact Map</span><span class="badge badge-subtle">Inline SVG</span></div>
+        <svg viewBox="0 0 700 318" class="shed-svg arch-map-svg" role="img" aria-label="Clean Architecture layer impact map. Blast scope: Control-Plane. Impacted: Factory Observability &amp; FinOps (1)"><title>Clean Architecture layer impact map. Blast scope: Control-Plane. Impacted: Factory Observability &amp; FinOps (1)</title><defs><marker id="shed-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--border-strong)"/></marker></defs><rect x="10" y="10" width="415" height="296" rx="10" fill="none" stroke="var(--border-default)" stroke-dasharray="4 4"/><text x="24" y="29" font-size="11" font-weight="700" fill="var(--text-secondary)">CLEAN ARCHITECTURE RUNTIME LAYERS (.NET 10)</text><rect x="438" y="10" width="252" height="296" rx="10" fill="none" stroke="var(--border-default)" stroke-dasharray="4 4"/><text x="452" y="29" font-size="11" font-weight="700" fill="var(--text-secondary)">FACTORY, TESTS &amp; DOCS</text><g class="arch-node idle"><rect x="24" y="42" width="386" height="48" rx="8" fill="var(--bg-subtle)" fill-opacity="0.9" stroke="var(--border-default)" stroke-width="1"/><text x="36" y="63" font-size="12" font-weight="700" fill="var(--text-primary)">Domain Core</text><text x="36" y="79" font-size="10" fill="var(--text-secondary)" class="mono">src/domain/</text><rect x="348" y="53" width="52" height="20" rx="10" fill="var(--border-strong)" fill-opacity="0.35"/><text x="374" y="66.5" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text-muted)" class="mono">0</text></g><g class="arch-node idle"><rect x="24" y="108" width="386" height="48" rx="8" fill="var(--bg-subtle)" fill-opacity="0.9" stroke="var(--border-default)" stroke-width="1"/><text x="36" y="129" font-size="12" font-weight="700" fill="var(--text-primary)">Application Use Cases</text><text x="36" y="145" font-size="10" fill="var(--text-secondary)" class="mono">src/application/</text><rect x="348" y="119" width="52" height="20" rx="10" fill="var(--border-strong)" fill-opacity="0.35"/><text x="374" y="132.5" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text-muted)" class="mono">0</text></g><g class="arch-node idle"><rect x="24" y="174" width="186" height="48" rx="8" fill="var(--bg-subtle)" fill-opacity="0.9" stroke="var(--border-default)" stroke-width="1"/><text x="36" y="195" font-size="12" font-weight="700" fill="var(--text-primary)">Infrastructure</text><text x="36" y="211" font-size="10" fill="var(--text-secondary)" class="mono">src/infrastructure/</text><rect x="148" y="185" width="52" height="20" rx="10" fill="var(--border-strong)" fill-opacity="0.35"/><text x="174" y="198.5" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text-muted)" class="mono">0</text></g><g class="arch-node idle"><rect x="224" y="174" width="186" height="48" rx="8" fill="var(--bg-subtle)" fill-opacity="0.9" stroke="var(--border-default)" stroke-width="1"/><text x="236" y="195" font-size="12" font-weight="700" fill="var(--text-primary)">API &amp; Web Edge</text><text x="236" y="211" font-size="10" fill="var(--text-secondary)" class="mono">src/api/, src/web/</text><rect x="348" y="185" width="52" height="20" rx="10" fill="var(--border-strong)" fill-opacity="0.35"/><text x="374" y="198.5" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text-muted)" class="mono">0</text></g><g class="arch-node idle"><rect x="24" y="240" width="186" height="48" rx="8" fill="var(--bg-subtle)" fill-opacity="0.9" stroke="var(--border-default)" stroke-width="1"/><text x="36" y="261" font-size="12" font-weight="700" fill="var(--text-primary)">Background Workers</text><text x="36" y="277" font-size="10" fill="var(--text-secondary)" class="mono">src/worker/</text><rect x="148" y="251" width="52" height="20" rx="10" fill="var(--border-strong)" fill-opacity="0.35"/><text x="174" y="264.5" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text-muted)" class="mono">0</text></g><g class="arch-node idle"><rect x="224" y="240" width="186" height="48" rx="8" fill="var(--bg-subtle)" fill-opacity="0.9" stroke="var(--border-default)" stroke-width="1"/><text x="236" y="261" font-size="12" font-weight="700" fill="var(--text-primary)">Platform &amp; Aspire</text><text x="236" y="277" font-size="10" fill="var(--text-secondary)" class="mono">src/app-host/, service-defaults/</text><rect x="348" y="251" width="52" height="20" rx="10" fill="var(--border-strong)" fill-opacity="0.35"/><text x="374" y="264.5" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text-muted)" class="mono">0</text></g><line x1="217" y1="108" x2="217" y2="91" stroke="var(--border-strong)" stroke-width="1.5" marker-end="url(#shed-arrow)"/><line x1="117" y1="174" x2="117" y2="157" stroke="var(--border-strong)" stroke-width="1.5" marker-end="url(#shed-arrow)"/><line x1="317" y1="174" x2="317" y2="157" stroke="var(--border-strong)" stroke-width="1.5" marker-end="url(#shed-arrow)"/><line x1="117" y1="240" x2="117" y2="223" stroke="var(--border-strong)" stroke-width="1.5" marker-end="url(#shed-arrow)"/><line x1="317" y1="240" x2="317" y2="223" stroke="var(--border-strong)" stroke-width="1.5" marker-end="url(#shed-arrow)"/><g class="arch-node idle"><rect x="452" y="42" width="224" height="46" rx="8" fill="var(--bg-subtle)" fill-opacity="0.9" stroke="var(--border-default)" stroke-width="1"/><text x="464" y="63" font-size="12" font-weight="700" fill="var(--text-primary)">Tests &amp; Verification</text><text x="464" y="79" font-size="10" fill="var(--text-secondary)" class="mono">tests/, .github/**/tests/</text><rect x="614" y="53" width="52" height="20" rx="10" fill="var(--border-strong)" fill-opacity="0.35"/><text x="640" y="66.5" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text-muted)" class="mono">0</text></g><g class="arch-node idle"><rect x="452" y="96" width="224" height="46" rx="8" fill="var(--bg-subtle)" fill-opacity="0.9" stroke="var(--border-default)" stroke-width="1"/><text x="464" y="117" font-size="12" font-weight="700" fill="var(--text-primary)">Control Plane</text><text x="464" y="133" font-size="10" fill="var(--text-secondary)" class="mono">.github/, .agents/, AGENTS.md</text><rect x="614" y="107" width="52" height="20" rx="10" fill="var(--border-strong)" fill-opacity="0.35"/><text x="640" y="120.5" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text-muted)" class="mono">0</text></g><g class="arch-node active"><rect x="452" y="150" width="224" height="46" rx="8" fill="var(--accent-primary)" fill-opacity="0.14" stroke="var(--accent-primary)" stroke-width="2"/><text x="464" y="171" font-size="12" font-weight="700" fill="var(--text-primary)">Factory Observability</text><text x="464" y="187" font-size="10" fill="var(--text-secondary)" class="mono">infra/factory-observability/</text><rect x="614" y="161" width="52" height="20" rx="10" fill="var(--accent-primary)" fill-opacity="0.95"/><text x="640" y="174.5" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" class="mono">1 file</text></g><g class="arch-node idle"><rect x="452" y="204" width="224" height="46" rx="8" fill="var(--bg-subtle)" fill-opacity="0.9" stroke="var(--border-default)" stroke-width="1"/><text x="464" y="225" font-size="12" font-weight="700" fill="var(--text-primary)">Solution &amp; Supply Chain</text><text x="464" y="241" font-size="10" fill="var(--text-secondary)" class="mono">Directory.*.props, shed.slnx</text><rect x="614" y="215" width="52" height="20" rx="10" fill="var(--border-strong)" fill-opacity="0.35"/><text x="640" y="228.5" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text-muted)" class="mono">0</text></g><g class="arch-node idle"><rect x="452" y="258" width="224" height="46" rx="8" fill="var(--bg-subtle)" fill-opacity="0.9" stroke="var(--border-default)" stroke-width="1"/><text x="464" y="279" font-size="12" font-weight="700" fill="var(--text-primary)">Documentation</text><text x="464" y="295" font-size="10" fill="var(--text-secondary)" class="mono">docs/, README.md</text><rect x="614" y="269" width="52" height="20" rx="10" fill="var(--border-strong)" fill-opacity="0.35"/><text x="640" y="282.5" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text-muted)" class="mono">0</text></g></svg>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>Dependency Blast-Radius Graph</span><span class="badge badge-subtle">Inline SVG</span></div>
+        <svg viewBox="0 0 690 165" class="shed-svg blast-svg" role="img" aria-label="Blast radius impact graph (Control-Plane): non-.NET repository scope"><title>Blast radius impact graph (Control-Plane): non-.NET repository scope</title><defs><marker id="br-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--border-strong)"/></marker></defs><text x="20" y="26" font-size="11" font-weight="700" fill="var(--text-secondary)">IMPACTED AREAS (NON-.NET / FACTORY SCOPE)</text><text x="395" y="26" font-size="11" font-weight="700" fill="var(--text-secondary)">VERIFICATION &amp; GOVERNANCE GATES</text><rect x="20" y="42" width="260" height="40" rx="8" fill="var(--bg-subtle)" stroke="var(--accent-primary)" stroke-width="1.5"/><text x="32" y="60" font-size="12" font-weight="600" fill="var(--text-primary)">Factory Observability &amp; FinOps</text><text x="32" y="74" font-size="10" fill="var(--text-secondary)" class="mono">1 file(s)</text><rect x="395" y="42" width="275" height="42" rx="8" fill="#f97316" fill-opacity="0.12" stroke="#f97316" stroke-width="1.6"/><text x="407" y="60" font-size="12" font-weight="700" fill="var(--text-primary)">Owner Review Gate</text><text x="407" y="75" font-size="10" fill="var(--text-secondary)" class="mono">AGENTS.md §2 + path-guard</text><rect x="395" y="96" width="275" height="42" rx="8" fill="#10b981" fill-opacity="0.12" stroke="#10b981" stroke-width="1.6"/><text x="407" y="114" font-size="12" font-weight="700" fill="var(--text-primary)">Static &amp; Config Gates</text><text x="407" y="129" font-size="10" fill="var(--text-secondary)" class="mono">gitleaks · semgrep · config-validation</text><path d="M 280.0 62.0 C 337.5 62.0, 337.5 63.0, 392.0 63.0" fill="none" stroke="var(--border-strong)" stroke-width="1.2" opacity="0.65" marker-end="url(#br-arrow)"/><path d="M 280.0 62.0 C 337.5 62.0, 337.5 117.0, 392.0 117.0" fill="none" stroke="var(--border-strong)" stroke-width="1.2" opacity="0.65" marker-end="url(#br-arrow)"/></svg>
+      </div>
+    </div>
+    
+
+    <h2 class="section-heading" id="verification">Verification Gates &amp; Independent Critic Audit</h2>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>CI Check-Run Matrix</span><span class="small muted">7 reported</span></div>
+        <div class="table-wrap"><table><thead><tr><th>Check / Gate</th><th>Status</th><th>Details</th></tr></thead><tbody><tr><td class="mono">path-guard</td><td><span class="badge badge-pending">IN_PROGRESS</span></td><td><a href="https://github.com/steve-hawkins/shed/actions/runs/47455109356/job/145466473260" target="_blank" rel="noopener noreferrer">Open run →</a></td></tr><tr><td class="mono">gitleaks</td><td><span class="badge badge-pending">IN_PROGRESS</span></td><td><a href="https://github.com/steve-hawkins/shed/actions/runs/47455109396/job/145466473060" target="_blank" rel="noopener noreferrer">Open run →</a></td></tr><tr><td class="mono">semgrep</td><td><span class="badge badge-pending">IN_PROGRESS</span></td><td><a href="https://github.com/steve-hawkins/shed/actions/runs/47455109396/job/145466473379" target="_blank" rel="noopener noreferrer">Open run →</a></td></tr><tr><td class="mono">config-validation</td><td><span class="badge badge-pending">IN_PROGRESS</span></td><td><a href="https://github.com/steve-hawkins/shed/actions/runs/47455109396/job/145466473466" target="_blank" rel="noopener noreferrer">Open run →</a></td></tr><tr><td class="mono">build-and-test</td><td><span class="badge badge-pending">IN_PROGRESS</span></td><td><a href="https://github.com/steve-hawkins/shed/actions/runs/47455109367/job/145466474084" target="_blank" rel="noopener noreferrer">Open run →</a></td></tr><tr><td class="mono">change-risk</td><td><span class="badge badge-pending">IN_PROGRESS</span></td><td><a href="https://github.com/steve-hawkins/shed/actions/runs/47455109379/job/145466473338" target="_blank" rel="noopener noreferrer">Open run →</a></td></tr><tr><td class="mono">pr-dossier</td><td><span class="badge badge-pending">IN_PROGRESS</span></td><td><a href="https://github.com/steve-hawkins/shed/actions/runs/47455109432/job/145466473835" target="_blank" rel="noopener noreferrer">Open run →</a></td></tr></tbody></table></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>Independent Critic Audit</span><span class="badge badge-pending">Critic: PENDING</span></div>
+        <div class="banner banner-info" style="margin-bottom:0"><strong>Critic Audit Pending:</strong> No standalone Critic report (`<!-- shed-critic-report -->`) has been posted for this PR yet. Run <code>/critic-review</code> or invoke the independent <code>critic</code> agent before merge.</div>
+      </div>
+    </div>
+
+    <footer>
+      <span>Generated by Shed PR Dossier Renderer · Privacy-safe metadata only (no raw diff dumps)</span>
+      <span class="mono">Rendered 2026-12-05 00:32 UTC · Head 5aade628c88d</span>
+    </footer>
+  </main>
+
+  
+  <script>(function() {
+  const STORAGE_KEY = "shed:pr-dossier:steve-hawkins/shed:12:5aade628c88d";
+  const THEME_KEY = "shed:theme";
+  const HAS_DIAGRAMS = false;
+
+  function safeGet(key) {
+    try { return window.localStorage.getItem(key); } catch (_e) { return null; }
+  }
+  function safeSet(key, val) {
+    try { window.localStorage.setItem(key, val); } catch (_e) {}
+  }
+  function safeRemove(key) {
+    try { window.localStorage.removeItem(key); } catch (_e) {}
+  }
+
+  function loadState() {
+    try {
+      const parsed = JSON.parse(safeGet(STORAGE_KEY) || "{}");
+      return { files: parsed.files || {}, steps: parsed.steps || {} };
+    } catch (_e) {
+      return { files: {}, steps: {} };
+    }
+  }
+  let state = loadState();
+  function saveState() { safeSet(STORAGE_KEY, JSON.stringify(state)); }
+
+  function currentTheme() {
+    const explicit = document.documentElement.getAttribute("data-theme");
+    if (explicit === "dark" || explicit === "light") return explicit;
+    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+
+  function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    const btn = document.getElementById("theme-toggle");
+    if (btn) btn.textContent = theme === "dark" ? "☀ Light Mode" : "☾ Dark Mode";
+    if (HAS_DIAGRAMS) renderMermaidDiagrams(theme);
+  }
+
+  const savedTheme = safeGet(THEME_KEY);
+  if (savedTheme === "dark" || savedTheme === "light") {
+    document.documentElement.setAttribute("data-theme", savedTheme);
+  }
+
+  function updateProgress() {
+    const fileBoxes = Array.from(document.querySelectorAll(".file-check"));
+    const uniquePaths = new Set();
+    const reviewedPaths = new Set();
+    fileBoxes.forEach((cb) => {
+      const p = cb.getAttribute("data-file-path") || "";
+      uniquePaths.add(p);
+      const checked = Boolean(state.files[p]);
+      cb.checked = checked;
+      const row = cb.closest(".file-row");
+      if (row) row.classList.toggle("is-reviewed", checked);
+      if (checked) reviewedPaths.add(p);
+    });
+
+    const stepBoxes = Array.from(document.querySelectorAll(".step-check"));
+    let stepsDone = 0;
+    stepBoxes.forEach((scb) => {
+      const gid = scb.getAttribute("data-group-id") || "";
+      const card = scb.closest(".walkthrough-card");
+      const groupFiles = card ? Array.from(card.querySelectorAll(".file-check")) : [];
+      const allGroupDone = groupFiles.length > 0 && groupFiles.every((cb) => cb.checked);
+      const stepDone = Boolean(state.steps[gid]) || allGroupDone;
+      scb.checked = stepDone;
+      if (card) card.classList.toggle("is-reviewed", stepDone);
+      if (stepDone) stepsDone += 1;
+    });
+
+    const totalFiles = uniquePaths.size;
+    const doneFiles = reviewedPaths.size;
+    const pct = totalFiles > 0 ? Math.round((doneFiles / totalFiles) * 100) : 0;
+    const fill = document.getElementById("progress-fill");
+    const label = document.getElementById("progress-label");
+    if (fill) fill.style.width = pct + "%";
+    if (label) {
+      label.textContent = doneFiles + " / " + totalFiles + " files reviewed · " + stepsDone + " / " + stepBoxes.length + " steps";
+    }
+  }
+
+  let activeFilter = "all";
+  let searchQuery = "";
+
+  function applyFilters() {
+    const q = searchQuery.trim().toLowerCase();
+    const cards = Array.from(document.querySelectorAll(".walkthrough-card"));
+    let visibleGroups = 0;
+    cards.forEach((card) => {
+      const layer = (card.getAttribute("data-layer") || "").toLowerCase();
+      const risk = (card.getAttribute("data-risk") || "low").toLowerCase();
+      const groupText = (card.getAttribute("data-search-text") || "").toLowerCase();
+      const rows = Array.from(card.querySelectorAll(".file-row"));
+
+      let layerMatch = true;
+      if (activeFilter.startsWith("layer:")) {
+        layerMatch = layer === activeFilter.slice(6);
+      } else if (activeFilter === "high-signal") {
+        layerMatch = risk === "high" || risk === "critical" || layer === "control-plane";
+      }
+
+      let visibleRows = 0;
+      rows.forEach((row) => {
+        const rowText = (row.getAttribute("data-search-text") || "").toLowerCase();
+        const isReviewed = row.classList.contains("is-reviewed");
+        const unreviewedMatch = activeFilter !== "unreviewed" || !isReviewed;
+        const queryMatch = !q || rowText.includes(q) || groupText.includes(q);
+        const show = layerMatch && unreviewedMatch && queryMatch;
+        row.classList.toggle("hidden", !show);
+        if (show) visibleRows += 1;
+      });
+
+      const showCard = visibleRows > 0;
+      card.classList.toggle("hidden", !showCard);
+      if (showCard) visibleGroups += 1;
+    });
+    const emptyEl = document.getElementById("walkthrough-empty");
+    if (emptyEl) emptyEl.classList.toggle("hidden", visibleGroups > 0);
+  }
+
+  function renderMermaidDiagrams(theme) {
+    if (!window.mermaid) return;
+    const hosts = Array.from(document.querySelectorAll(".mermaid-host"));
+    if (!hosts.length) return;
+    try {
+      window.mermaid.initialize({
+        startOnLoad: false,
+        securityLevel: "strict",
+        theme: theme === "dark" ? "dark" : "default"
+      });
+      hosts.forEach((host, idx) => {
+        const srcEl = host.querySelector(".mermaid-source");
+        const target = host.querySelector(".mermaid-rendered");
+        if (!srcEl || !target) return;
+        const code = srcEl.textContent || "";
+        window.mermaid.render("shed-mmd-" + idx + "-" + Date.now(), code).then((res) => {
+          target.innerHTML = res.svg;
+          target.classList.remove("hidden");
+          srcEl.classList.add("hidden");
+        }).catch(() => {
+          target.classList.add("hidden");
+          srcEl.classList.remove("hidden");
+        });
+      });
+    } catch (_err) {
+      // Keep readable <pre> fallback visible
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    applyTheme(currentTheme());
+    updateProgress();
+    applyFilters();
+
+    const themeBtn = document.getElementById("theme-toggle");
+    if (themeBtn) {
+      themeBtn.addEventListener("click", () => {
+        const next = currentTheme() === "dark" ? "light" : "dark";
+        safeSet(THEME_KEY, next);
+        applyTheme(next);
+      });
+    }
+
+    document.querySelectorAll(".file-check").forEach((cb) => {
+      cb.addEventListener("change", () => {
+        const p = cb.getAttribute("data-file-path") || "";
+        state.files[p] = cb.checked;
+        if (!cb.checked) {
+          const card = cb.closest(".walkthrough-card");
+          const scb = card ? card.querySelector(".step-check") : null;
+          if (scb) state.steps[scb.getAttribute("data-group-id") || ""] = false;
+        }
+        saveState();
+        updateProgress();
+        applyFilters();
+      });
+    });
+
+    document.querySelectorAll(".step-check").forEach((scb) => {
+      scb.addEventListener("change", () => {
+        const gid = scb.getAttribute("data-group-id") || "";
+        state.steps[gid] = scb.checked;
+        const card = scb.closest(".walkthrough-card");
+        if (card) {
+          card.querySelectorAll(".file-check").forEach((cb) => {
+            state.files[cb.getAttribute("data-file-path") || ""] = scb.checked;
+          });
+        }
+        saveState();
+        updateProgress();
+        applyFilters();
+      });
+    });
+
+    const searchEl = document.getElementById("file-search");
+    if (searchEl) {
+      searchEl.addEventListener("input", () => {
+        searchQuery = searchEl.value || "";
+        applyFilters();
+      });
+    }
+
+    document.querySelectorAll(".filter-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll(".filter-chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        activeFilter = chip.getAttribute("data-filter") || "all";
+        applyFilters();
+      });
+    });
+
+    const resetBtn = document.getElementById("reset-progress");
+    if (resetBtn) {
+      resetBtn.addEventListener("click", () => {
+        state = { files: {}, steps: {} };
+        safeRemove(STORAGE_KEY);
+        updateProgress();
+        applyFilters();
+      });
+    }
+
+    const toggleDetailsBtn = document.getElementById("toggle-all-evidence");
+    if (toggleDetailsBtn) {
+      let expanded = false;
+      toggleDetailsBtn.addEventListener("click", () => {
+        expanded = !expanded;
+        document.querySelectorAll("details.pillar-detail").forEach((d) => { d.open = expanded; });
+        toggleDetailsBtn.textContent = expanded ? "Collapse Evidence" : "Expand All Evidence";
+      });
+    }
+
+    if (HAS_DIAGRAMS) {
+      window.addEventListener("load", () => renderMermaidDiagrams(currentTheme()));
+    }
+  });
+})();</script>
+</body>
+</html>

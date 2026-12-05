@@ -1,8 +1,29 @@
 {
   "schema_version": "1.0",
   "repo": "steve-hawkins/shed",
-  "updated_at": "2026-12-03T20:13:56Z",
-  "open_prs": [],
+  "updated_at": "2026-12-05T00:32:39Z",
+  "open_prs": [
+    {
+      "pr_number": 12,
+      "title": "Bump otel/opentelemetry-collector-contrib from 0.165.0 to 0.166.0 in /infra/factory-observability",
+      "pr_url": "https://github.com/steve-hawkins/shed/pull/12",
+      "author": "dependabot[bot]",
+      "head_sha": "5aade628c88d59ee72848d0991ee859654d89542",
+      "overall_score": 55,
+      "risk_tier": "High",
+      "scope_label": "Control-Plane",
+      "files_changed": 1,
+      "has_narrative": false,
+      "is_stale": false,
+      "critic_verdict": "PENDING",
+      "impacted_areas": [
+        "Factory Observability & FinOps"
+      ],
+      "headline": "",
+      "updated_at": "2026-12-05T00:32:29Z",
+      "preview_path": "pr-12/"
+    }
+  ],
   "merged_prs": [
     {
       "pr_number": 11,
